@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Rant Key</title>
+<link rel="canonical" href="https://therantkey.com/">
+<meta name="description" content="Press the big red Rant Key for your daily dose of what's wrong with the world: society, politics, current events, corporate greed, tech and everyday absurdities.">
+<meta property="og:title" content="The Rant Key">
+<meta property="og:description" content="Your daily dose of what's wrong with the world.">
+<meta property="og:url" content="https://therantkey.com/">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect x=%222%22 y=%226%22 width=%2228%22 height=%2220%22 rx=%225%22 fill=%22%23D62E21%22/%3E%3Cpath d=%22M8 14v4h3l7 4V10l-7 4H8z%22 fill=%22white%22/%3E%3C/svg%3E">
+<meta name="claude:search" content="A playful website built around an oversized red keyboard key that replaces the left Shift key. Pressing it sets off a comic-book explosion and serves up a daily rant about society, politics, current events, corporate greed, tech and everyday absurdities. Pressing it plays a boom and reads the rant aloud. Visitors can filter by topic, copy or post a rant, browse past rants, and send in their own rants, which appear with an AI voice once approved. Dark comic-style design with a laptop keyboard illustration.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--night:#16161A;--deck:#1E1F25;--key:#2B2C33;--red:#D62E21;--yel:#FFD23F;--bg:light-dark(#FFFFFF,#101013);--card:light-dark(#F3F3F6,#1C1D23);--ink:light-dark(#16161A,#EDEDF2);--mute:light-dark(#55565F,#A3A4AF);--line:light-dark(#DCDCE2,#30313A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:.03em;line-height:1.05;margin:0}
+button,a.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--line);background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--night);color:#fff;border-bottom:1px solid #26272e}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:400 26px Bangers,Impact,sans-serif;letter-spacing:.05em}
+.logo i{width:38px;height:24px;border-radius:6px;background:var(--red);box-shadow:0 3px 0 #7A120C;transform:rotate(-5deg);display:grid;place-items:center}
+.top nav{display:flex;gap:4px;flex-wrap:wrap}
+.top nav a{color:#D6D6DD;text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:8px}
+.top nav a:hover{color:var(--yel)}
+</style>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#today"><i><svg width="18" height="18" viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13v6h5l12 7V6L9 13H4z" fill="#fff"/><path d="M26 11c1.5 1.4 1.5 8.6 0 10"/></svg></i>The Rant Key</a>
+  <nav aria-label="Main"><a href="#today">Today's rant</a><a href="#past">Past rants</a><a href="#people">From the people</a><a href="#yours">Add your rant</a></nav>
+</div></header>
+
+<style>
+.hero{background:var(--night);color:#fff;padding:48px 0 64px;text-align:center;overflow:hidden}
+.kick{margin:0;font-weight:800;font-size:14px;color:var(--yel)}
+.hero h1{font-size:clamp(64px,11vw,132px);line-height:.95;text-shadow:.05em .05em 0 var(--red);margin:8px 0 6px}
+.tag{margin:0 auto;font-size:clamp(18px,2.4vw,26px);font-weight:600;color:#D6D6DD;max-width:30ch}
+.stage{margin:44px auto 0;padding:0 8em;font-size:min(10px,calc((100vw - 40px)/117));width:max-content;max-width:100%}
+.kb{width:101em;background:var(--deck);border-radius:2.2em;padding:2.6em;display:flex;flex-direction:column;gap:.9em;box-shadow:0 3em 6em rgba(0,0,0,.5),inset 0 1px 0 #2e2f37;position:relative}
+.row{display:flex;gap:.9em}
+.k{height:6.2em;min-width:6.2em;border-radius:.9em;background:var(--key);box-shadow:0 .4em 0 #111116,inset 0 1px 0 #3d3e47;color:#9A9BA6;font:600 1em/1 Inter,sans-serif;display:flex;align-items:center;justify-content:center}
+.k span{font-size:1.3em}
+.k.w{flex:1}
+.rk{width:16em;height:6.2em;position:relative;flex:none;z-index:3}
+.burst{position:absolute;left:-9em;top:-11em;width:34em;height:28em;z-index:0;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07) rotate(4deg)}}
+.deco{position:absolute;z-index:1;pointer-events:none}
+.bang{font:400 5.2em Bangers,Impact,sans-serif;text-shadow:.06em .06em 0 var(--night)}
+#rant-key{position:absolute;inset:0;z-index:2;border:0;border-radius:1.2em;padding:0 1em;min-height:0;background:linear-gradient(180deg,#F0473A,var(--red));box-shadow:0 .6em 0 #7A120C,0 0 0 .4em var(--night),0 1.2em 3em rgba(0,0,0,.55);transform:scale(1.4) rotate(-4deg);justify-content:center;gap:.8em;color:#fff;font:400 2.5em/1 Bangers,Impact,sans-serif;letter-spacing:.06em;transition:transform .09s ease,box-shadow .09s ease}
+#rant-key svg{width:1.2em;height:1.2em}
+#rant-key:hover{transform:scale(1.46) rotate(-4deg) translateY(-.15em)}
+#rant-key.down,#rant-key:active{transform:scale(1.36) rotate(-4deg) translateY(.2em);box-shadow:0 .15em 0 #7A120C,0 0 0 .4em var(--night),0 0 4em rgba(255,210,63,.7)}
+.boom .burst{animation:boom .6s ease-out}
+@keyframes boom{40%{transform:scale(1.6) rotate(-10deg)}}
+.fly{position:absolute;left:50%;top:50%;z-index:4;pointer-events:none;font:400 5em Bangers,Impact,sans-serif;color:var(--yel);text-shadow:.05em .05em 0 var(--night);animation:fly .8s ease-out forwards}
+@keyframes fly{from{transform:translate(-50%,-50%) scale(.3);opacity:1}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.2) rotate(var(--r));opacity:0}}
+.hint{margin:40px auto 0;font-weight:600;color:#A3A4AF;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:center}.hint p{margin:0}
+#b-sound{border-color:#3A3B45;color:#EDEDF2;font-size:14px}
+.hint b{color:var(--yel)}
+@media (max-width:640px){.stage{font-size:5.6px;padding:0 0 0 9em;width:100%;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 75%,transparent)}.k span{display:none}.hero{padding-top:36px}}
+</style>
+<section class="hero" id="today" aria-labelledby="h-title">
+  <div class="wrap">
+    <p class="kick">Press when the world gets ridiculous</p>
+    <h1 id="h-title">The Rant Key</h1>
+    <p class="tag">Your daily dose of what's wrong with the world.</p>
+  </div>
+  <div class="stage" id="stage">
+    <div class="kb" aria-hidden="false">
+      <div class="row" aria-hidden="true"><div class="k"><span>~</span></div><div class="k"><span>1</span></div><div class="k"><span>2</span></div><div class="k"><span>3</span></div><div class="k"><span>4</span></div><div class="k"><span>5</span></div><div class="k"><span>6</span></div><div class="k"><span>7</span></div><div class="k"><span>8</span></div><div class="k"><span>9</span></div><div class="k"><span>0</span></div><div class="k"><span>-</span></div><div class="k w"><span>delete</span></div></div>
+      <div class="row" aria-hidden="true"><div class="k w"><span>tab</span></div><div class="k"><span>Q</span></div><div class="k"><span>W</span></div><div class="k"><span>E</span></div><div class="k"><span>R</span></div><div class="k"><span>T</span></div><div class="k"><span>Y</span></div><div class="k"><span>U</span></div><div class="k"><span>I</span></div><div class="k"><span>O</span></div><div class="k"><span>P</span></div><div class="k"><span>[</span></div><div class="k"><span>]</span></div></div>
+      <div class="row" aria-hidden="true"><div class="k w"><span>caps</span></div><div class="k"><span>A</span></div><div class="k"><span>S</span></div><div class="k"><span>D</span></div><div class="k"><span>F</span></div><div class="k"><span>G</span></div><div class="k"><span>H</span></div><div class="k"><span>J</span></div><div class="k"><span>K</span></div><div class="k"><span>L</span></div><div class="k"><span>;</span></div><div class="k w"><span>return</span></div></div>
+      <div class="row" style="position:relative;z-index:2">
+        <div class="rk" id="rk">
+          <svg class="burst" viewBox="0 0 200 200" aria-hidden="true">
+            <polygon points="100,4 118,52 166,22 146,72 196,74 152,102 192,138 140,132 150,184 108,148 84,196 74,146 24,170 50,124 4,104 52,86 18,42 70,58" fill="#1E1F25" stroke="#1E1F25" stroke-width="22" stroke-linejoin="round"/>
+            <polygon points="100,4 118,52 166,22 146,72 196,74 152,102 192,138 140,132 150,184 108,148 84,196 74,146 24,170 50,124 4,104 52,86 18,42 70,58" fill="#FFD23F" stroke="#16161A" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="100,30 112,62 146,44 132,78 168,82 136,100 162,126 128,122 134,156 106,132 88,164 82,128 46,144 66,112 34,98 68,86 46,58 80,70" fill="#FF8A2B"/>
+          </svg>
+          <svg class="deco" viewBox="0 0 40 70" aria-hidden="true" style="left:-6.4em;top:-8.6em;width:4em;height:7em;transform:rotate(-18deg)"><polygon points="24,2 4,38 18,38 10,68 36,26 22,26 30,2" fill="#fff" stroke="#16161A" stroke-width="3" stroke-linejoin="round"/></svg>
+          <svg class="deco" viewBox="0 0 40 70" aria-hidden="true" style="left:19.6em;top:-9.6em;width:4.4em;height:7.6em;transform:rotate(20deg)"><polygon points="24,2 4,38 18,38 10,68 36,26 22,26 30,2" fill="#fff" stroke="#16161A" stroke-width="3" stroke-linejoin="round"/></svg>
+          <div class="deco bang" aria-hidden="true" style="left:24.4em;top:-5.8em;color:#fff;transform:rotate(14deg)">!!</div>
+          <div class="deco bang" aria-hidden="true" style="left:-9.8em;top:3em;color:var(--red);transform:rotate(-16deg)">!</div>
+          <button id="rant-key" type="button" aria-label="Press the Rant Key for today's rant"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13v6h5l12 7V6L9 13H4z" fill="#fff"/><path d="M9 19l2 7h3l-1.5-6"/><path d="M25 11c1.5 1.4 1.5 8.6 0 10"/><path d="M28 8c3 3 3 13 0 16"/></svg>RANT</button>
+        </div>
+        <div class="k" aria-hidden="true"><span>Z</span></div><div class="k" aria-hidden="true"><span>X</span></div><div class="k" aria-hidden="true"><span>C</span></div><div class="k" aria-hidden="true"><span>V</span></div><div class="k" aria-hidden="true"><span>B</span></div><div class="k" aria-hidden="true"><span>N</span></div><div class="k" aria-hidden="true"><span>M</span></div><div class="k" aria-hidden="true"><span>,</span></div><div class="k" aria-hidden="true"><span>.</span></div><div class="k" aria-hidden="true"><span>/</span></div><div class="k w" aria-hidden="true"><span>shift</span></div>
+      </div>
+      <div class="row" aria-hidden="true"><div class="k"><span>fn</span></div><div class="k"><span>ctrl</span></div><div class="k"><span>opt</span></div><div class="k" style="width:8em"><span>cmd</span></div><div class="k w"></div><div class="k" style="width:8em"><span>cmd</span></div><div class="k"><span>opt</span></div><div class="k" style="width:15em"><span>◀ ▲▼ ▶</span></div></div>
+    </div>
+  </div>
+  <div class="hint wrap"><p>Press the red key, or hit <b>Shift</b> on your own keyboard.</p><button id="b-sound" type="button" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h4l6 5V5L7 10H3z" fill="currentColor"/><path id="snd-wave" d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13"/><path id="snd-x" d="M16 9l6 6M22 9l-6 6" style="display:none"/></svg><span id="snd-label">Sound on</span></button></div>
+</section>
+
+<style>
+.today{padding:56px 0 64px;background:var(--bg)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;align-items:center}
+.filters p{margin:0 8px 0 0;font-weight:700;color:var(--mute)}
+.chip{border-radius:999px;font-size:14px;padding:0 16px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:clamp(22px,4vw,44px);position:relative;display:grid;gap:14px}
+.card.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.92) rotate(-1deg);opacity:0}}
+.meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;color:var(--mute);font-weight:600}
+.cat{background:var(--red);color:#fff;border-radius:999px;padding:4px 12px;font-weight:700}
+.card h2{font-size:clamp(34px,5vw,52px);color:var(--ink)}
+.card .body{font-size:clamp(17px,1.8vw,20px);max-width:65ch;margin:0;white-space:pre-line}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.primary{background:var(--red);border-color:var(--red);color:#fff}
+.listen[aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:#16161A}
+.note{font-size:13px;color:var(--mute);margin:14px 0 0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--yel);color:#16161A;font-weight:800;padding:12px 20px;border-radius:12px;transition:transform .25s;z-index:20;max-width:calc(100% - 32px);text-align:center}
+#toast.on{transform:translate(-50%,0)}
+</style>
+<section class="today" aria-labelledby="t-h">
+  <div class="wrap">
+    <div class="filters" role="group" aria-label="Rant topics"><p id="t-h">Pick your outrage:</p><span id="chips"></span></div>
+    <article class="card" id="card" aria-live="polite">
+      <div class="meta"><span class="cat" id="r-cat">Loading</span><span id="r-date"></span></div>
+      <h2 id="r-title">Press the Rant Key.</h2>
+      <p class="body" id="r-body">Go on. The world isn't going to complain about itself. Today's rant is loaded and waiting under that big red key.</p>
+      <div class="acts">
+        <button class="primary" id="b-another" type="button">Another rant</button>
+        <button class="listen" id="b-listen" type="button" aria-pressed="false">▶ Listen</button>
+        <button id="b-copy" type="button">Copy rant</button>
+        <a class="btn" id="b-x" href="https://x.com/intent/tweet" target="_blank" rel="noopener">Post on X</a>
+        <a class="btn" id="b-threads" href="https://www.threads.net/intent/post" target="_blank" rel="noopener">Post on Threads</a>
+      </div>
+    </article>
+    <p class="note" id="sample-note" hidden>Sample rants for now. Fresh ones are on the way.</p>
+  </div>
+</section>
+
+<style>
+.past{padding:64px 0;background:var(--night);color:#EDEDF2}
+.past h2,.people h2,.yours h2,.how h2{font-size:clamp(36px,5vw,52px);margin-bottom:24px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.pitem{text-align:left;display:grid;gap:6px;padding:20px;min-height:0;border-radius:16px;border:2px solid #30313A;background:#1E1F25;color:#EDEDF2;align-content:start}
+.pitem:hover{border-color:var(--yel)}
+.pitem small{color:#A3A4AF;font-size:13px}
+.pitem b{font:400 26px/1.1 Bangers,Impact,sans-serif;letter-spacing:.03em}
+.pitem em{font-style:normal;color:var(--yel);font-size:13px;font-weight:700}
+.empty{color:var(--mute);margin:0}
+</style>
+<section class="past" id="past" aria-labelledby="p-h">
+  <div class="wrap">
+    <h2 id="p-h">Past rants</h2>
+    <div class="plist" id="plist"></div>
+  </div>
+</section>
+
+<style>
+.people{padding:64px 0;background:var(--bg)}
+.people .lede{margin:-12px 0 24px;color:var(--mute);max-width:60ch}
+.clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.citem{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px;display:grid;gap:10px;align-content:start}
+.citem p{margin:0;font-size:17px;white-space:pre-line;overflow-wrap:anywhere}
+.citem .who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--mute);font-weight:600}
+.citem .who b{color:var(--ink)}
+.citem .row{display:flex;gap:8px;flex-wrap:wrap}
+.citem button{min-height:40px;font-size:14px;padding:0 14px}
+#c-more{margin-top:18px}
+</style>
+<section class="people" id="people" aria-labelledby="c-h">
+  <div class="wrap">
+    <h2 id="c-h">Rants from the people</h2>
+    <p class="lede">Rants sent in by visitors, read aloud in all their glory. Every one is checked before it goes up.</p>
+    <div class="clist" id="clist"></div>
+    <button type="button" id="c-more" hidden>Show more rants</button>
+  </div>
+</section>
+
+<style>
+.yours{padding:64px 0;background:var(--card);border-top:2px solid var(--line)}
+.ygrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px;align-items:start}
+.yours label{font-weight:700;display:block;margin-bottom:8px}
+.field{margin-bottom:16px}
+textarea,input[type=text],select{width:100%;font:16px/1.5 Inter,sans-serif;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:170px;resize:vertical}
+input[type=text],select{min-height:48px}
+textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.count{font-size:13px;color:var(--mute);margin:6px 0 0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.fbtns{display:flex;flex-wrap:wrap;gap:10px}
+.rules{margin:0;padding-left:20px;color:var(--mute)}
+.rules li{margin-bottom:8px}
+#y-msg{margin:14px 0 0;font-weight:700}
+#y-msg.ok{color:light-dark(#0E7A3A,#5BD98A)}
+#y-msg.err{color:light-dark(#B3261E,#FF8A80)}
+</style>
+<section class="yours" id="yours" aria-labelledby="y-h">
+  <div class="wrap">
+    <h2 id="y-h">Add your rant</h2>
+    <div class="ygrid">
+      <form id="yform" novalidate>
+        <div class="field">
+          <label for="y-text">Let it out</label>
+          <textarea id="y-text" maxlength="500" placeholder="Why does every app need my birthday?" required></textarea>
+          <p class="count" id="y-count">0 / 500</p>
+        </div>
+        <div class="field">
+          <label for="y-cat">Topic</label>
+          <select id="y-cat"></select>
+        </div>
+        <div class="field">
+          <label for="y-name">Name to show <span style="font-weight:500;color:var(--mute)">(optional)</span></label>
+          <input type="text" id="y-name" maxlength="30" placeholder="Anonymous" autocomplete="nickname">
+        </div>
+        <div class="hp" aria-hidden="true"><label for="y-site">Leave this empty</label><input type="text" id="y-site" tabindex="-1" autocomplete="off"></div>
+        <div class="fbtns">
+          <button class="primary" type="submit" id="y-send">Send my rant</button>
+          <button type="button" id="y-preview">▶ Hear it first</button>
+        </div>
+        <p id="y-msg" role="status"></p>
+      </form>
+      <div>
+        <p style="margin:0 0 12px;font-weight:800">How it works</p>
+        <ul class="rules">
+          <li>Every rant is read by a human before it goes up. Approved rants appear in "Rants from the people" with an AI voice.</li>
+          <li>Rant about things, not private people. No hate, threats, harassment, personal details or links.</li>
+          <li>Keep it under 500 characters. "Hear it first" uses your device's built-in voice; the AI voice is added after approval.</li>
+          <li>Up to 5 rants a day per person.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+footer{background:var(--night);color:#A3A4AF;padding:28px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer b{color:#fff;font:400 20px Bangers,Impact,sans-serif;letter-spacing:.05em}
+</style>
+<footer><div class="wrap"><b>The Rant Key</b><span>Your daily dose of what's wrong with the world.</span><a href="https://therantkey.com" style="color:#FFD23F;font-weight:700">TheRantKey.com</a></div></footer>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const SITE='https://therantkey.com';
+const CATS=['All topics','Politics & government','Society & culture','Current events','Corporate greed','Tech & social media','Everyday absurdities'];
+// Built-in samples, shown only if the live rant list can't be loaded.
+const SAMPLES=[{"c":"Corporate greed","t":"The incredible shrinking snack bag","b":"Same price, same bag, same cheerful mascot. Fewer chips. Somewhere a boardroom celebrated turning eleven chips into nine and calling it \"new look, same great taste.\" The only thing that got bigger is the air."},{"c":"Tech & social media","t":"Accept all cookies. Or else.","b":"Every website now opens with a legal hostage negotiation. 'Reject all' is hidden three menus deep in grey text on a grey button, while 'Accept all' glows like a casino. I came here for a recipe, not a privacy treaty."},{"c":"Everyday absurdities","t":"Unexpected item in the bagging area","b":"I did your job, self-checkout. I scanned, I bagged, I weighed my own bananas. And you still call a supervisor on me like I'm smuggling contraband because I set my own tote bag down."},{"c":"Politics & government","t":"The campaign ad that never ends","b":"Election season used to have a season. Now the attack ads run year-round, the fundraising texts know my first name, and every one of them says this is the most important deadline in history. It was also the most important deadline yesterday."},{"c":"Society & culture","t":"Tipping screens have gone rogue","b":"I bought a bottle of water from a fridge. I opened the fridge. I carried the water. And the screen swivels around and suggests 25%. For what? Emotional support while I tapped my card?"},{"c":"Current events","t":"Breaking news, broken news","b":"When everything is BREAKING NEWS in red capital letters, nothing is. A weather update, a celebrity sandwich, and an actual crisis all get the same siren. My blood pressure can't tell the difference anymore."},{"c":"Corporate greed","t":"Subscribe to your own car","b":"I paid for the car. The heated seats are physically inside the car. And yet they want a monthly subscription to turn them on. What's next, a premium tier for the steering wheel?"},{"c":"Tech & social media","t":"Your password must contain a haiku","b":"Eight characters. No, twelve. One uppercase, one symbol, one number, no repeats, not your last ten passwords, and a sacrifice to the moon. Then it logs me out every 20 minutes anyway."},{"c":"Everyday absurdities","t":"Reply-all apocalypse","b":"Somebody sends an email to the whole company. Forty people reply-all asking to be removed from the list. Each of those goes to everyone. It's a thousand-person group chat made entirely of people asking to leave it."},{"c":"Society & culture","t":"Everything is a subscription now","b":"Music, movies, software, my printer ink, the app that turns my lights on. I don't own anything anymore; I rent my whole life in monthly installments and pray none of them renew on the same day."},{"c":"Politics & government","t":"Government websites from 2003","b":"I can order a pizza with one tap and watch the driver turn left. But renewing a basic form requires a PDF that only opens in one browser, a fax number, and a session timeout of four minutes."},{"c":"Current events","t":"Doomscroll, rinse, repeat","b":"Wake up, check the news, feel terrible, swear to stop, check the news again at lunch to make sure it's still terrible. It is. The world keeps finding new ways to top yesterday."},{"c":"Corporate greed","t":"Junk fees on top of fees","b":"The ticket was $40. Then a service fee, a facility fee, a convenience fee, and a processing fee for processing the fees. Nothing about this has been convenient. Charge me for the inconvenience fee instead."},{"c":"Tech & social media","t":"Updates at the worst possible time","b":"I have one minute to join an important call, and my laptop decides that now, at this exact moment, it would like to install 47 updates and restart. Twice."}];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date();
+const todayStr=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+const fmtDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})};
+const fmtAgo=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+
+let official=[],community=[],usingSamples=false;
+let cat=store.get('rk-cat','All topics');if(!CATS.includes(cat))cat='All topics';
+let cur=null,idx=0,pressed=false,soundOn=store.get('rk-sound',true)!==false;
+
+/* ---------- sound ---------- */
+let ac=null;const ctx=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac};
+function boom(){
+  const a=ctx();if(!a)return;const t=a.currentTime;
+  // noise burst through a falling low-pass filter
+  const len=a.sampleRate*0.7,buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2);
+  const n=a.createBufferSource();n.buffer=buf;
+  const f=a.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(3200,t);f.frequency.exponentialRampToValueAtTime(140,t+0.6);
+  const g=a.createGain();g.gain.setValueAtTime(0.9,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.7);
+  n.connect(f).connect(g).connect(a.destination);n.start(t);
+  // low thump
+  const o=a.createOscillator(),og=a.createGain();o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+0.35);
+  og.gain.setValueAtTime(1,t);og.gain.exponentialRampToValueAtTime(0.001,t+0.45);o.connect(og).connect(a.destination);o.start(t);o.stop(t+0.5);
+}
+let player=null,speaking=null;
+function stopVoice(){if(player){player.pause();player=null}try{speechSynthesis.cancel()}catch(e){}if(speaking){speaking(false);speaking=null}}
+function speakText(text,onState){
+  stopVoice();
+  try{const u=new SpeechSynthesisUtterance(text);u.rate=1.05;u.pitch=0.9;u.onend=u.onerror=()=>{if(speaking===onState){onState(false);speaking=null}};speaking=onState;onState(true);speechSynthesis.speak(u)}catch(e){onState(false);toast("Your browser can't read this aloud.")}
+}
+function playRant(r,onState){
+  stopVoice();
+  const text=r.title?`${r.title}. ${r.text}`:r.text;
+  if(r.audio&&r.id){
+    const p=new Audio(`/api/audio?id=${encodeURIComponent(r.id)}&v=${encodeURIComponent(r.audio)}`);player=p;speaking=onState;onState(true);
+    p.onended=()=>{if(player===p){player=null;speaking=null;onState(false)}};
+    p.onerror=()=>{if(player===p){player=null;speakText(text,onState)}};
+    p.play().catch(()=>{if(player===p){player=null;speakText(text,onState)}});
+  }else speakText(text,onState);
+}
+function setSound(on){soundOn=on;store.set('rk-sound',on);$('b-sound').setAttribute('aria-pressed',on);$('snd-label').textContent=on?'Sound on':'Sound off';$('snd-wave').style.display=on?'':'none';$('snd-x').style.display=on?'none':'';if(!on)stopVoice()}
+const listenState=on=>{$('b-listen').setAttribute('aria-pressed',on);$('b-listen').textContent=on?'■ Stop':'▶ Listen'};
+
+/* ---------- today's rant ---------- */
+const published=()=>official.filter(r=>r.date<=todayStr);
+const pool=()=>{const p=published();return cat==='All topics'?p:p.filter(r=>r.cat===cat)};
+function show(r,label){
+  cur=r;$('r-cat').textContent=r.cat;$('r-date').textContent=label;$('r-title').textContent=r.title;$('r-body').textContent=r.text;
+  $('b-x').href='https://x.com/intent/tweet?text='+encodeURIComponent(`${r.title}: ${r.text}`.slice(0,200))+'&hashtags=TheRantKey&url='+encodeURIComponent(SITE);
+  $('b-threads').href='https://www.threads.net/intent/post?text='+encodeURIComponent(`${r.title}: ${r.text} #TheRantKey ${SITE}`);
+  const c=$('card');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');listenState(false);
+}
+function current(){const p=pool();if(!p.length)return null;return p[((idx%p.length)+p.length)%p.length]}
+function labelFor(r){return r.date===todayStr&&idx===0&&cat==='All topics'?'Today, '+fmtDate(r.date):fmtDate(r.date)}
+function showCurrent(){const r=current();if(!r){$('r-cat').textContent=cat;$('r-date').textContent='';$('r-title').textContent='Nothing here yet.';$('r-body').textContent='No rants in this topic yet. Try another one.';cur=null;return null}show(r,labelFor(r));return r}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)}
+async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg)}catch(e){toast('Copy blocked here. Select the text to copy it.')}}
+function chips(){$('chips').innerHTML=CATS.map(c=>`<button type="button" class="chip" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}
+function burst(){
+  const stage=$('rk');if(reduce.matches)return;stage.classList.remove('boom');void stage.offsetWidth;stage.classList.add('boom');
+  const words=['!','!!','RANT!','UGH!','?!','POW!','!','WHY?!'];
+  for(let i=0;i<10;i++){const s=document.createElement('span');s.className='fly';s.setAttribute('aria-hidden','true');const a=i/10*Math.PI*2+Math.random()*.5,d=14+Math.random()*12;
+    s.textContent=words[i%words.length];s.style.setProperty('--x',Math.cos(a)*d+'em');s.style.setProperty('--y',Math.sin(a)*d*.7+'em');s.style.setProperty('--r',(Math.random()*60-30)+'deg');if(i%3===0)s.style.color='#fff';
+    stage.appendChild(s);setTimeout(()=>s.remove(),850)}
+}
+function press(){
+  const key=$('rant-key');key.classList.add('down');setTimeout(()=>key.classList.remove('down'),140);
+  burst();if(soundOn)boom();
+  if(pressed)idx++;pressed=true;
+  const r=showCurrent();
+  setTimeout(()=>$('card').scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'center'}),reduce.matches?0:450);
+  if(r&&soundOn)setTimeout(()=>playRant(r,listenState),650);
+}
+
+/* ---------- past and community ---------- */
+function past(){
+  const items=published().filter(r=>r!==published()[0]).slice(0,6);
+  $('plist').innerHTML=items.length?items.map((r,i)=>`<button type="button" class="pitem" data-i="${i}"><small>${esc(fmtDate(r.date))}</small><b>${esc(r.title)}</b><em>${esc(r.cat)}</em></button>`).join(''):'<p class="empty" style="color:#A3A4AF">Past rants will show up here.</p>';
+  $('plist').onclick=e=>{const b=e.target.closest('.pitem');if(!b)return;const r=items[+b.dataset.i];show(r,fmtDate(r.date));$('card').scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'center'});if(soundOn)playRant(r,listenState)};
+}
+let shown=12;
+function renderCommunity(){
+  const list=community.slice(0,shown);
+  $('clist').innerHTML=list.length?list.map((r,i)=>`<article class="citem"><div class="who"><b>${esc(r.name||'Anonymous')}</b><span>· ${esc(r.cat)}</span><span>· ${esc(fmtAgo(r.at))}</span></div><p>${esc(r.text)}</p><div class="row"><button type="button" data-a="play" data-i="${i}" aria-pressed="false">▶ Play</button><button type="button" data-a="copy" data-i="${i}">Copy</button></div></article>`).join(''):'<p class="empty">No rants from the people yet. Be the first. Scroll down and add yours!</p>';
+  $('c-more').hidden=community.length<=shown;
+}
+$('clist').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const r=community[+b.dataset.i];if(!r)return;
+  if(b.dataset.a==='copy')return copy(`"${r.text}" (${r.name||'Anonymous'}) #TheRantKey ${SITE}`,'Rant copied');
+  if(b.getAttribute('aria-pressed')==='true'){stopVoice();return}
+  playRant(r,on=>{b.setAttribute('aria-pressed',on);b.textContent=on?'■ Stop':'▶ Play'});
+};
+$('c-more').onclick=()=>{shown+=12;renderCommunity()};
+
+/* ---------- submit ---------- */
+$('y-cat').innerHTML=CATS.slice(1).map(c=>`<option>${esc(c)}</option>`).join('');$('y-cat').value='Everyday absurdities';
+const ta=$('y-text'),msg=(t,k)=>{$('y-msg').textContent=t;$('y-msg').className=k||''};
+ta.addEventListener('input',()=>{$('y-count').textContent=ta.value.length+' / 500'});
+$('y-preview').onclick=()=>{const t=ta.value.trim();if(!t){msg('Write something first.','err');ta.focus();return}
+  const b=$('y-preview');if(b.dataset.on){stopVoice();return}
+  speakText(t,on=>{b.dataset.on=on?'1':'';b.textContent=on?'■ Stop':'▶ Hear it first'})};
+$('yform').addEventListener('submit',async e=>{
+  e.preventDefault();const text=ta.value.trim();
+  if(text.length<20){msg('Give us at least 20 characters of outrage.','err');ta.focus();return}
+  const btn=$('y-send');btn.disabled=true;btn.textContent='Sending…';msg('');
+  try{
+    const res=await fetch('/api/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text,name:$('y-name').value.trim(),cat:$('y-cat').value,website:$('y-site').value})});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok)throw new Error(data.error||'Something went wrong. Please try again.');
+    ta.value='';$('y-count').textContent='0 / 500';msg("Got it! Your rant is in the queue. Once it's approved it'll show up in Rants from the people, with an AI voice.",'ok');
+  }catch(err){msg(err.message==='Failed to fetch'?"Couldn't reach the server. Check your connection and try again.":err.message,'err')}
+  finally{btn.disabled=false;btn.textContent='Send my rant'}
+});
+
+/* ---------- wiring ---------- */
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;store.set('rk-cat',cat);idx=0;chips();if(pressed)showCurrent()};
+$('rant-key').addEventListener('click',press);
+$('b-another').addEventListener('click',()=>{idx++;pressed=true;const r=showCurrent();if(r&&soundOn)playRant(r,listenState)});
+$('b-listen').addEventListener('click',()=>{if($('b-listen').getAttribute('aria-pressed')==='true'){stopVoice();return}const r=cur||current();if(!r)return;if(!cur)show(r,labelFor(r));playRant(r,listenState)});
+$('b-copy').addEventListener('click',()=>{const r=cur||current();if(r)copy(`${r.title}: ${r.text} #TheRantKey ${SITE}`,'Rant copied')});
+$('b-sound').addEventListener('click',()=>setSound(!soundOn));
+addEventListener('keydown',e=>{if(e.key==='Shift'&&!e.repeat&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))press()});
+setSound(soundOn);chips();
+
+function useSamples(){
+  usingSamples=true;
+  official=SAMPLES.map((s,i)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);return{id:'',date:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,cat:s.c,title:s.t,text:s.b,audio:0}});
+  $('sample-note').hidden=false;
+}
+async function load(){
+  try{
+    const res=await fetch('/api/rants',{headers:{accept:'application/json'}});
+    if(!res.ok)throw new Error(res.status);
+    const data=await res.json();
+    official=Array.isArray(data.official)?data.official:[];community=Array.isArray(data.community)?data.community:[];
+    if(!official.length)useSamples();
+  }catch(e){useSamples()}
+  if(!pressed){$('r-cat').textContent=cat==='All topics'?'Today':cat}
+  past();renderCommunity();
+}
+load();
+}
+</script>
+</body>
+</html>

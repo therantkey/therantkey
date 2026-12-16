@@ -1,0 +1,26 @@
+// GET /api/rants — public list of your rants and approved visitor rants.
+import { json, listAll } from "../../lib/shared.mjs";
+
+export default async (req) => {
+  if (req.method !== "GET") return json({ error: "Method not allowed" }, 405);
+  try {
+    let [official, community] = await Promise.all([listAll("official/"), listAll("community/")]);
+    // Keep scheduled rants hidden until their day (a day of slack for time zones; the page checks the exact local date).
+    const latest = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+    official = official.filter((r) => r.date <= latest);
+    official.sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt));
+    community.sort((a, b) => (b.approvedAt || 0) - (a.approvedAt || 0));
+    const pub = (r) => ({ id: r.id, date: r.date, cat: r.cat, title: r.title, text: r.text, audio: r.audio ? r.voiceAt || 1 : 0 });
+    const pubC = (r) => ({ id: r.id, name: r.name, cat: r.cat, text: r.text, at: r.approvedAt, audio: r.audio ? r.voiceAt || 1 : 0 });
+    return json(
+      { official: official.map(pub), community: community.slice(0, 200).map(pubC) },
+      200,
+      { "cache-control": "public, max-age=20" }
+    );
+  } catch (e) {
+    console.error(e);
+    return json({ error: "Could not load rants" }, 500);
+  }
+};
+
+export const config = { path: "/api/rants" };

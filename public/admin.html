@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Rant Key admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#101013;--card:#1C1D23;--line:#30313A;--ink:#EDEDF2;--mute:#A3A4AF;--red:#D62E21;--yel:#FFD23F;--ok:#5BD98A}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+h1,h2{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:.04em;margin:0;line-height:1.05}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px}
+header{background:#16161A;border-bottom:1px solid #26272e}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;flex-wrap:wrap}
+header h1{font-size:28px}header h1 span{color:var(--red)}
+button,a.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--line);background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+button:disabled{opacity:.5;cursor:wait}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.primary{background:var(--red);border-color:var(--red);color:#fff}
+.good{border-color:var(--ok);color:var(--ok)}
+.danger{color:#FF8A80;border-color:#5a2a2a}
+input,textarea,select{width:100%;font:16px/1.5 Inter,sans-serif;padding:11px 13px;border-radius:10px;border:2px solid var(--line);background:#141418;color:var(--ink)}
+textarea{min-height:140px;resize:vertical}
+label{font-weight:700;display:block;margin-bottom:6px;font-size:14px}
+section{padding:28px 0;border-bottom:1px solid #222}
+section h2{font-size:34px;margin-bottom:6px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px}
+.f{margin-bottom:14px}
+.item{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:8px;margin-bottom:12px}
+.item p{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.item .meta{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 12px}
+.item .meta b{color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px;background:#2B2C33}
+.tag.ready{background:#123a24;color:var(--ok)}.tag.working{background:#3a3212;color:var(--yel)}.tag.error{background:#3a1515;color:#FF8A80}.tag.future{background:#152a3a;color:#8AC8FF}
+.err{color:#FF8A80;font-size:13px}
+#login{max-width:420px;margin:60px auto;padding:0 18px}
+#login form{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:24px;display:grid;gap:12px}
+#msg{min-height:24px;font-weight:700}
+.warn{background:#3a3212;color:var(--yel);border-radius:10px;padding:10px 14px;font-size:14px;margin:0 0 14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120px);background:var(--yel);color:#16161A;font-weight:800;padding:12px 18px;border-radius:12px;transition:transform .25s;z-index:5;max-width:calc(100% - 32px)}
+#toast.on{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>The Rant Key <span>admin</span></h1><div class="row"><a class="btn" href="/" target="_blank" rel="noopener">View site</a><button id="b-refresh" type="button" hidden>Refresh</button><button id="b-logout" type="button" hidden>Log out</button></div></div></header>
+
+<div id="login">
+  <form id="lform">
+    <h2 style="font-size:30px">Log in</h2>
+    <div><label for="pw">Admin password</label><input type="password" id="pw" autocomplete="current-password" required></div>
+    <button class="primary" type="submit">Log in</button>
+    <p id="lmsg" class="err" role="status"></p>
+  </form>
+</div>
+
+<main id="app" hidden>
+  <div class="wrap">
+    <div id="warns"></div>
+
+    <section aria-labelledby="q-h">
+      <h2 id="q-h">Waiting for approval <span id="q-count" style="color:var(--yel)"></span></h2>
+      <p class="sub">Visitor rants land here. Approving with a voice uses ElevenLabs credits; the voice takes about a minute to appear.</p>
+      <div id="queue"></div>
+    </section>
+
+    <section aria-labelledby="a-h">
+      <h2 id="a-h"><span id="a-mode">Add a rant</span></h2>
+      <p class="sub">Your own rants. The newest one dated today or earlier is "today's rant"; give a future date to schedule one.</p>
+      <form id="aform">
+        <div class="grid">
+          <div class="f"><label for="a-date">Date</label><input type="date" id="a-date" required></div>
+          <div class="f"><label for="a-cat">Topic</label><select id="a-cat"></select></div>
+        </div>
+        <div class="f"><label for="a-title">Title</label><input type="text" id="a-title" maxlength="90" required></div>
+        <div class="f"><label for="a-text">Rant</label><textarea id="a-text" maxlength="1500" required></textarea><p class="sub" id="a-count" style="margin:4px 0 0;font-size:13px">0 / 1500</p></div>
+        <div class="f"><label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="a-voice" checked style="width:22px;height:22px"> Make the AI voice too</label></div>
+        <div class="row"><button class="primary" type="submit" id="a-save">Save rant</button><button type="button" id="a-cancel" hidden>Cancel edit</button></div>
+      </form>
+    </section>
+
+    <section aria-labelledby="o-h">
+      <h2 id="o-h">Your rants <span id="o-count" style="color:var(--mute)"></span></h2>
+      <div id="official"></div>
+    </section>
+
+    <section aria-labelledby="c-h" style="border:0">
+      <h2 id="c-h">Published visitor rants <span id="c-count" style="color:var(--mute)"></span></h2>
+      <div id="community"></div>
+    </section>
+  </div>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const CATS=['Politics & government','Society & culture','Current events','Corporate greed','Tech & social media','Everyday absurdities'];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const d0=new Date(),today=`${d0.getFullYear()}-${pad(d0.getMonth()+1)}-${pad(d0.getDate())}`;
+let pw='';try{pw=sessionStorage.getItem('rk-admin')||''}catch(e){}
+let data={pending:[],community:[],official:[]},editing=null,poll=null;
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
+async function api(body){
+  const res=await fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json','x-admin-password':pw},body:JSON.stringify(body)});
+  const out=await res.json().catch(()=>({}));
+  if(res.status===401){logout();throw new Error('Wrong password.')}
+  if(!res.ok)throw new Error(out.error||'Something went wrong.');
+  return out;
+}
+function logout(){pw='';try{sessionStorage.removeItem('rk-admin')}catch(e){}$('app').hidden=true;$('login').hidden=false;$('b-logout').hidden=$('b-refresh').hidden=true;clearTimeout(poll)}
+function voiceTag(r){
+  if(r.voice==='working')return '<span class="tag working">Making voice…</span>';
+  if(r.voice==='error')return '<span class="tag error">Voice failed</span>';
+  if(r.audio)return '<span class="tag ready">Voice ready</span>';
+  return '<span class="tag">No voice</span>';
+}
+const when=t=>t?new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+const fmtD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'})};
+const audioBtn=r=>r.audio?`<button type="button" data-a="listen" data-id="${esc(r.id)}" data-v="${esc(r.voiceAt||1)}">▶ Listen</button>`:'';
+
+function render(){
+  const w=[];if(!data.voiceReady)w.push('AI voice is off: add ELEVENLABS_API_KEY in Netlify’s environment variables, then redeploy.');
+  $('warns').innerHTML=w.map(t=>`<p class="warn">${esc(t)}</p>`).join('');
+  const q=data.pending;$('q-count').textContent=q.length?`(${q.length})`:'';
+  $('queue').innerHTML=q.length?q.map(r=>`<div class="item"><div class="meta"><b>${esc(r.name||'Anonymous')}</b><span>${esc(r.cat)}</span><span>${esc(when(r.createdAt))}</span></div><p>${esc(r.text)}</p><div class="row"><button class="good" type="button" data-a="approve" data-voice="1" data-id="${esc(r.id)}">Approve + voice</button><button type="button" data-a="approve" data-voice="" data-id="${esc(r.id)}">Approve, no voice</button><button class="danger" type="button" data-a="reject" data-id="${esc(r.id)}">Reject</button></div></div>`).join(''):'<p class="sub">Nothing waiting right now.</p>';
+  const o=data.official;$('o-count').textContent=`(${o.length})`;
+  $('official').innerHTML=o.length?o.map(r=>`<div class="item"><div class="meta"><b>${esc(fmtD(r.date))}</b>${r.date>today?'<span class="tag future">Scheduled</span>':''}<span>${esc(r.cat)}</span>${voiceTag(r)}</div><p style="font-weight:800">${esc(r.title)}</p><p>${esc(r.text)}</p>${r.voiceError?`<p class="err">${esc(r.voiceError)}</p>`:''}<div class="row">${audioBtn(r)}<button type="button" data-a="voice" data-kind="official" data-id="${esc(r.id)}">${r.audio?'Remake voice':'Make voice'}</button><button type="button" data-a="edit" data-id="${esc(r.id)}">Edit</button><button class="danger" type="button" data-a="delOfficial" data-id="${esc(r.id)}">Delete</button></div></div>`).join(''):'<p class="sub">No rants yet. Add one above, or start with the 14 sample rants.</p><button type="button" data-a="samples">Load the 14 sample rants</button>';
+  const c=data.community;$('c-count').textContent=`(${c.length})`;
+  $('community').innerHTML=c.length?c.map(r=>`<div class="item"><div class="meta"><b>${esc(r.name||'Anonymous')}</b><span>${esc(r.cat)}</span><span>Approved ${esc(when(r.approvedAt))}</span>${voiceTag(r)}</div><p>${esc(r.text)}</p>${r.voiceError?`<p class="err">${esc(r.voiceError)}</p>`:''}<div class="row">${audioBtn(r)}<button type="button" data-a="voice" data-kind="community" data-id="${esc(r.id)}">${r.audio?'Remake voice':'Make voice'}</button><button class="danger" type="button" data-a="delCommunity" data-id="${esc(r.id)}">Delete</button></div></div>`).join(''):'<p class="sub">None yet.</p>';
+  // keep checking while any voice is being made
+  clearTimeout(poll);if([...o,...c].some(r=>r.voice==='working'))poll=setTimeout(refresh,6000);
+}
+async function refresh(){try{data=await api({action:'list'});render()}catch(e){toast(e.message)}}
+
+let audio=null;
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+  if(a==='listen'){if(audio){audio.pause();audio=null;b.textContent='▶ Listen';return}audio=new Audio(`/api/audio?id=${encodeURIComponent(id)}&v=${encodeURIComponent(b.dataset.v)}`);b.textContent='■ Stop';audio.onended=()=>{audio=null;b.textContent='▶ Listen'};audio.play().catch(()=>{audio=null;b.textContent='▶ Listen';toast('Could not play that audio.')});return}
+  if(a==='edit'){const r=data.official.find(x=>x.id===id);if(!r)return;editing=id;$('a-date').value=r.date;$('a-cat').value=r.cat;$('a-title').value=r.title;$('a-text').value=r.text;$('a-count').textContent=r.text.length+' / 1500';$('a-voice').checked=!r.audio;$('a-mode').textContent='Edit rant';$('a-save').textContent='Save changes';$('a-cancel').hidden=false;$('aform').scrollIntoView({behavior:'smooth'});return}
+  if((a==='delOfficial'||a==='delCommunity'||a==='reject')&&b.dataset.sure!=='1'){b.dataset.sure='1';const old=b.textContent;b.textContent='Click again to confirm';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent=old}},4000);return}
+  b.disabled=true;
+  try{
+    if(a==='approve'){await api({action:'approve',id,voice:!!b.dataset.voice});toast(b.dataset.voice?'Approved. Voice is being made.':'Approved.')}
+    else if(a==='reject'){await api({action:'reject',id});toast('Rejected.')}
+    else if(a==='voice'){await api({action:'voice',kind:b.dataset.kind,id});toast('Making the voice. It takes about a minute.')}
+    else if(a==='delOfficial'){await api({action:'deleteOfficial',id});toast('Deleted.')}
+    else if(a==='delCommunity'){await api({action:'deleteCommunity',id});toast('Deleted.')}
+    else if(a==='samples'){await api({action:'importSamples'});toast('Sample rants added.')}
+    await refresh();
+  }catch(err){toast(err.message);b.disabled=false}
+});
+
+function resetForm(){editing=null;$('aform').reset();$('a-date').value=today;$('a-cat').value='Everyday absurdities';$('a-voice').checked=true;$('a-count').textContent='0 / 1500';$('a-mode').textContent='Add a rant';$('a-save').textContent='Save rant';$('a-cancel').hidden=true}
+$('a-cat').innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join('');resetForm();
+$('a-text').addEventListener('input',e=>{$('a-count').textContent=e.target.value.length+' / 1500'});
+$('a-cancel').onclick=resetForm;
+$('aform').addEventListener('submit',async e=>{
+  e.preventDefault();const btn=$('a-save');btn.disabled=true;
+  try{
+    await api({action:editing?'editOfficial':'addOfficial',id:editing,date:$('a-date').value,cat:$('a-cat').value,title:$('a-title').value,text:$('a-text').value,voice:$('a-voice').checked});
+    toast(editing?'Saved.':($('a-voice').checked?'Saved. Voice is being made.':'Saved.'));resetForm();await refresh();
+  }catch(err){toast(err.message)}finally{btn.disabled=false}
+});
+$('lform').addEventListener('submit',async e=>{
+  e.preventDefault();pw=$('pw').value;$('lmsg').textContent='';
+  try{await start()}catch(err){$('lmsg').textContent=err.message}
+});
+$('b-logout').onclick=logout;$('b-refresh').onclick=refresh;
+async function start(){
+  data=await api({action:'list'});
+  try{sessionStorage.setItem('rk-admin',pw)}catch(e){}
+  $('login').hidden=true;$('app').hidden=false;$('b-logout').hidden=$('b-refresh').hidden=false;$('pw').value='';render();
+}
+if(pw)start().catch(()=>logout());
+}
+</script>
+</body>
+</html>

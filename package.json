@@ -1,0 +1,9 @@
+{
+  "name": "therantkey",
+  "private": true,
+  "type": "module",
+  "description": "The Rant Key website",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.13"
+  }
+}
