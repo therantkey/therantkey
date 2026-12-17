@@ -240,7 +240,7 @@ textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px soli
       <div>
         <p style="margin:0 0 12px;font-weight:800">How it works</p>
         <ul class="rules">
-          <li>Every rant is read by a human before it goes up. Approved rants appear in "Rantastic rants from the people" with an AI voice, and the best ones get a Rantastic! badge.</li>
+          <li>Every rant is read by a human before it goes up. Approved rants appear in "Rantastic rants from the people" and under their topic, with an AI voice. The best ones get a Rantastic! badge.</li>
           <li>Rant about things, not private people. No hate, threats, harassment, personal details or links.</li>
           <li>Keep it under 500 characters.</li>
           <li>"Robot preview" reads your rant in your device's built-in robot voice, just so you can hear how it flows. Once approved, your rant gets the real Rant Key voice.</li>
@@ -318,8 +318,8 @@ function boom(){
   const o=a.createOscillator(),og=a.createGain();o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+0.35);
   og.gain.setValueAtTime(1,t);og.gain.exponentialRampToValueAtTime(0.001,t+0.45);o.connect(og).connect(a.destination);o.start(t);o.stop(t+0.5);
 }
-let player=null,speaking=null;
-function stopVoice(){if(player){player.pause();player=null}try{speechSynthesis.cancel()}catch(e){}if(speaking){speaking(false);speaking=null}}
+let player=null,speaking=null,seq=0,sfx=null;
+function stopVoice(){seq++;if(player){player.pause();player=null}try{speechSynthesis.cancel()}catch(e){}if(speaking){speaking(false);speaking=null}}
 function speakText(text,onState){
   stopVoice();
   try{const u=new SpeechSynthesisUtterance(text);u.rate=Math.min(2,1.05*speed);u.pitch=0.9;u.onend=u.onerror=()=>{if(speaking===onState){onState(false);speaking=null}};speaking=onState;onState(true);speechSynthesis.speak(u)}catch(e){onState(false);toast("Your browser can't read this aloud.")}
@@ -336,7 +336,7 @@ function prime(r){
 }
 function playRant(r,onState){
   stopVoice();
-  const text=r.title?`${r.title}. ${r.text}`:r.text;
+  const text=r.title&&!r.community?`${r.title}. ${r.text}`:r.text;
   if(r.audio&&r.id){
     const p=voiceEl;loadVoice(r);p.muted=false;try{p.currentTime=0}catch(e){}
     player=p;speaking=onState;onState(true);
@@ -350,7 +350,10 @@ const listenState=on=>{$('b-listen').setAttribute('aria-pressed',on);$('b-listen
 
 /* ---------- today's rant ---------- */
 const published=()=>official.filter(r=>r.date<=todayStr);
-const pool=()=>{const p=published();return cat==='All topics'?p:p.filter(r=>r.cat===cat)};
+// Approved visitor rants join each topic, after your own rants so today's rant stays first.
+const localDay=t=>{const d=new Date(t||Date.now());return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const asCard=c=>({id:c.id,cat:c.cat,title:`From ${c.name||'Anonymous'}`,text:c.text,audio:c.audio,date:localDay(c.at),community:true,star:c.star});
+const pool=()=>{const p=[...published(),...community.map(asCard)];return cat==='All topics'?p:p.filter(r=>r.cat===cat)};
 function show(r,label){
   cur=r;$('r-cat').textContent=r.cat;$('r-date').textContent=label;$('r-title').textContent=r.title;$('r-body').textContent=r.text;
   $('b-x').href='https://x.com/intent/tweet?text='+encodeURIComponent(`${r.title}: ${r.text}`.slice(0,200))+'&hashtags=TheRantKey,Rantastic&url='+encodeURIComponent(SITE);
@@ -358,7 +361,7 @@ function show(r,label){
   const c=$('card');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');listenState(false);
 }
 function current(){const p=pool();if(!p.length)return null;return p[((idx%p.length)+p.length)%p.length]}
-function labelFor(r){return r.date===todayStr&&idx===0&&cat==='All topics'?'Today, '+fmtDate(r.date):fmtDate(r.date)}
+function labelFor(r){if(r.community)return 'From the people · '+fmtDate(r.date)+(r.star?' · Rantastic!':'');return r.date===todayStr&&idx===0&&cat==='All topics'?'Today, '+fmtDate(r.date):fmtDate(r.date)}
 function showCurrent(){const r=current();if(!r){$('r-cat').textContent=cat;$('r-date').textContent='';$('r-title').textContent='Nothing here yet.';$('r-body').textContent='No rants in this topic yet. Try another one.';cur=null;return null}show(r,labelFor(r));return r}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)}
 async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg)}catch(e){toast('Copy blocked here. Select the text to copy it.')}}
@@ -376,7 +379,22 @@ function press(){
   if(pressed)idx++;pressed=true;
   const r=showCurrent();
   setTimeout(()=>$('card').scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'center'}),reduce.matches?0:450);
-  if(r&&soundOn){prime(r);setTimeout(()=>playRant(r,listenState),650)}
+  if(!soundOn)return;
+  if(sfx)shout(r);
+  else if(r){prime(r);setTimeout(()=>playRant(r,listenState),650)}
+}
+// "Rantastic!" in the site's voice, right as the key is hit, then the rant.
+// Uses the same audio element as the rant, started by the tap, so phones allow the rant to follow.
+function shout(r){
+  stopVoice();prime(null);
+  const p=voiceEl,tok=++seq,u=`/api/audio?id=${encodeURIComponent(sfx.id)}&v=${encodeURIComponent(sfx.v)}`;
+  if(p.dataset.u!==u){p.dataset.u=u;p.src=u}
+  p.muted=false;p.preservesPitch=true;p.defaultPlaybackRate=p.playbackRate=1;try{p.currentTime=0}catch(e){}
+  player=p;speaking=listenState;listenState(true);
+  let done=false;const next=()=>{if(done||seq!==tok)return;done=true;if(r)setTimeout(()=>{if(seq===tok)playRant(r,listenState)},150);else stopVoice()};
+  p.onended=next;p.onerror=next;
+  p.play().catch(next);
+  setTimeout(next,4000); // never wait more than 4 seconds for the shout
 }
 
 /* ---------- past and community ---------- */
@@ -420,7 +438,7 @@ $('yform').addEventListener('submit',async e=>{
 });
 
 /* ---------- wiring ---------- */
-$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;store.set('rk-cat',cat);idx=0;chips();if(pressed)showCurrent()};
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;store.set('rk-cat',cat);idx=0;chips();pressed=true;showCurrent()};
 $('rant-key').addEventListener('click',press);
 $('b-another').addEventListener('click',()=>{idx++;pressed=true;const r=showCurrent();if(r&&soundOn)playRant(r,listenState)});
 $('b-listen').addEventListener('click',()=>{if($('b-listen').getAttribute('aria-pressed')==='true'){stopVoice();return}const r=cur||current();if(!r)return;if(!cur)show(r,labelFor(r));playRant(r,listenState)});
@@ -447,6 +465,7 @@ async function load(){
     const data=await res.json();
     official=Array.isArray(data.official)?data.official:[];community=Array.isArray(data.community)?data.community:[];
     if(Number.isFinite(data.speed))speed=Math.min(2,Math.max(0.5,data.speed));
+    if(data.sfx&&data.sfx.id&&data.sfx.v)sfx=data.sfx;
     if(!official.length)useSamples();
   }catch(e){useSamples()}
   if(!pressed){$('r-cat').textContent=cat==='All topics'?'Today':cat}

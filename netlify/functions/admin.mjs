@@ -1,6 +1,6 @@
 // POST /api/admin — everything the private admin page does. Needs the admin password.
 import {
-  json, clean, pickCat, newId, validId, validDate, listAll, isAdmin, sleep, voiceSpeed,
+  json, clean, pickCat, newId, validId, validDate, listAll, isAdmin, sleep, voiceSpeed, SFX_ID, SFX_KEY, sfxText,
   rantsStore, audioStore, LIMITS,
 } from "../../lib/shared.mjs";
 import { SAMPLES } from "../../lib/samples.mjs";
@@ -11,8 +11,8 @@ async function queueVoices(req, list) {
   const store = rantsStore();
   const queued = [];
   for (const { kind, id } of list) {
-    const key = `${kind}/${id}`;
-    const item = await store.get(key, { type: "json" });
+    const key = kind === "sfx" ? SFX_KEY : `${kind}/${id}`;
+    const item = (await store.get(key, { type: "json" })) || (kind === "sfx" ? {} : null);
     if (!item) continue;
     await store.setJSON(key, { ...item, voice: "working", voiceError: null });
     queued.push({ kind, id });
@@ -26,7 +26,7 @@ async function queueVoices(req, list) {
   });
   if (!res.ok && res.status !== 202) {
     for (const { kind, id } of queued) {
-      const key = `${kind}/${id}`;
+      const key = kind === "sfx" ? SFX_KEY : `${kind}/${id}`;
       const item = await store.get(key, { type: "json" });
       if (item) await store.setJSON(key, { ...item, voice: "error", voiceError: `Could not start the voice job (${res.status}).` });
     }
@@ -67,6 +67,7 @@ export default async (req) => {
         voiceReady: Boolean(process.env.ELEVENLABS_API_KEY),
         filterOn: Boolean(process.env.OPENAI_API_KEY),
         speed: voiceSpeed(),
+        sfx: { id: SFX_ID, text: sfxText(), ...((await store.get(SFX_KEY, { type: "json" })) || {}) },
       });
     }
 
@@ -83,6 +84,16 @@ export default async (req) => {
     case "reject": {
       if (!validId(id)) return json({ error: "Bad id" }, 400);
       await store.delete(`pending/${id}`);
+      return json({ ok: true });
+    }
+
+    case "setCat": {
+      // Change the topic of a visitor rant, waiting or published.
+      if (!validId(id)) return json({ error: "Bad id" }, 400);
+      const kind = b.kind === "pending" ? "pending" : "community";
+      const item = await store.get(`${kind}/${id}`, { type: "json" });
+      if (!item) return json({ error: "That rant no longer exists." }, 404);
+      await store.setJSON(`${kind}/${id}`, { ...item, cat: pickCat(b.cat) });
       return json({ ok: true });
     }
 
@@ -171,8 +182,16 @@ export default async (req) => {
         ...official.filter(pick).map((r) => ({ kind: "official", id: r.id })),
         ...community.filter(pick).map((r) => ({ kind: "community", id: r.id })),
       ];
+      // The "Rantastic!" shout counts too.
+      const sfx = (await store.get(SFX_KEY, { type: "json" })) || {};
+      if (sfx.voice !== "working" && (b.redo || !sfx.audio)) list.push({ kind: "sfx", id: SFX_ID });
       const n = await queueVoices(req, list);
       return json({ ok: true, queued: n });
+    }
+
+    case "sfx": {
+      await queueVoices(req, [{ kind: "sfx", id: SFX_ID }]);
+      return json({ ok: true });
     }
 
     default:

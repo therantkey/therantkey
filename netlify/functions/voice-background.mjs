@@ -2,7 +2,22 @@
 // Takes one rant ({kind, id}) or a list ({items: [{kind, id}, ...]}) and works through
 // them one at a time, so ElevenLabs isn't hit with many requests at once.
 // Netlify answers the caller straight away and lets this run for up to 15 minutes.
-import { rantsStore, audioStore, makeVoice, isAdmin, validId } from "../../lib/shared.mjs";
+import { rantsStore, audioStore, makeVoice, isAdmin, validId, SFX_ID, SFX_KEY, sfxText, sfxTags } from "../../lib/shared.mjs";
+
+async function voiceSfx() {
+  const store = rantsStore();
+  let update;
+  try {
+    const mp3 = await makeVoice(sfxText(), { tags: sfxTags() });
+    await audioStore().set(SFX_ID, mp3);
+    update = { voice: "ready", audio: true, voiceAt: Date.now(), voiceError: null };
+  } catch (e) {
+    console.error(e);
+    update = { voice: "error", voiceError: String(e.message || e).slice(0, 300) };
+  }
+  const latest = (await store.get(SFX_KEY, { type: "json" })) || {};
+  await store.setJSON(SFX_KEY, { ...latest, ...update });
+}
 
 async function voiceOne(kind, id) {
   const store = rantsStore();
@@ -40,9 +55,10 @@ export default async (req) => {
   }
   const list = Array.isArray(body?.items) ? body.items : [body];
   const valid = list
-    .filter((x) => x && ["official", "community"].includes(x.kind) && validId(x.id))
+    .filter((x) => x && (x.kind === "sfx" || (["official", "community"].includes(x.kind) && validId(x.id))))
     .slice(0, 200);
   for (const { kind, id } of valid) {
-    await voiceOne(kind, id);
+    if (kind === "sfx") await voiceSfx();
+    else await voiceOne(kind, id);
   }
 };

@@ -63,6 +63,12 @@ section h2{font-size:34px;margin-bottom:6px}
   <div class="wrap">
     <div id="warns"></div>
 
+    <section aria-labelledby="s-h">
+      <h2 id="s-h">The Rantastic! shout</h2>
+      <p class="sub">Plays in your chosen voice the moment someone hits the Rant Key, right before the rant. Make it once; remake it if you change voices.</p>
+      <div class="item" id="sfx"></div>
+    </section>
+
     <section aria-labelledby="q-h">
       <h2 id="q-h">Waiting for approval <span id="q-count" style="color:var(--yel)"></span></h2>
       <p class="sub">Visitor rants land here. Approving with a voice uses ElevenLabs credits; the voice takes about a minute to appear.</p>
@@ -134,17 +140,21 @@ const when=t=>t?new Date(t).toLocaleString(undefined,{month:'short',day:'numeric
 const fmtD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'})};
 const audioBtn=r=>r.audio?`<button type="button" data-a="listen" data-id="${esc(r.id)}" data-v="${esc(r.voiceAt||1)}">▶ Listen</button>`:'';
 
+const catPick=(kind,r)=>`<label style="display:inline;font-weight:400;margin:0"><span class="sr" style="position:absolute;left:-9999px">Topic</span><select class="catsel" data-kind="${kind}" data-id="${esc(r.id)}" style="width:auto;min-height:32px;padding:2px 8px;font-size:13px">${CATS.map(c=>`<option${c===r.cat?' selected':''}>${esc(c)}</option>`).join('')}</select></label>`;
+document.addEventListener('change',async e=>{const s=e.target.closest('.catsel');if(!s)return;s.disabled=true;try{await api({action:'setCat',kind:s.dataset.kind,id:s.dataset.id,cat:s.value});toast('Topic changed to '+s.value+'.');await refresh()}catch(err){toast(err.message);s.disabled=false}});
 function render(){
   const w=[];if(!data.voiceReady)w.push('AI voice is off: add ELEVENLABS_API_KEY in Netlify’s environment variables, then redeploy.');
   $('warns').innerHTML=w.map(t=>`<p class="warn">${esc(t)}</p>`).join('');
   const q=data.pending;$('q-count').textContent=q.length?`(${q.length})`:'';
-  $('queue').innerHTML=q.length?q.map(r=>`<div class="item"><div class="meta"><b>${esc(r.name||'Anonymous')}</b><span>${esc(r.cat)}</span><span>${esc(when(r.createdAt))}</span></div><p>${esc(r.text)}</p><div class="row"><button class="good" type="button" data-a="approve" data-voice="1" data-id="${esc(r.id)}">Approve + voice</button><button type="button" data-a="approve" data-voice="" data-id="${esc(r.id)}">Approve, no voice</button><button class="danger" type="button" data-a="reject" data-id="${esc(r.id)}">Reject</button></div></div>`).join(''):'<p class="sub">Nothing waiting right now.</p>';
+  $('queue').innerHTML=q.length?q.map(r=>`<div class="item"><div class="meta"><b>${esc(r.name||'Anonymous')}</b>${catPick('pending',r)}<span>${esc(when(r.createdAt))}</span></div><p>${esc(r.text)}</p><div class="row"><button class="good" type="button" data-a="approve" data-voice="1" data-id="${esc(r.id)}">Approve + voice</button><button type="button" data-a="approve" data-voice="" data-id="${esc(r.id)}">Approve, no voice</button><button class="danger" type="button" data-a="reject" data-id="${esc(r.id)}">Reject</button></div></div>`).join(''):'<p class="sub">Nothing waiting right now.</p>';
+  const s=data.sfx||{};
+  $('sfx').innerHTML=`<div class="meta"><b>&ldquo;${esc(s.text||'Rantastic!')}&rdquo;</b>${s.voice==='working'?'<span class="tag working">Making it…</span>':s.voice==='error'?'<span class="tag error">Failed</span>':s.audio?'<span class="tag ready">Ready, playing on the site</span>':'<span class="tag">Not made yet</span>'}</div>${s.voiceError&&s.voice==='error'?`<p class="err">${esc(s.voiceError)}</p>`:''}<div class="row">${s.audio?`<button type="button" data-a="listen" data-id="${esc(s.id)}" data-v="${esc(s.voiceAt||1)}">▶ Listen</button>`:''}<button type="button" class="${s.audio?'':'primary'}" data-a="makeSfx">${s.audio?'Remake the shout':'Make the Rantastic! shout'}</button></div>`;
   const o=data.official;$('o-count').textContent=`(${o.length})`;$('b-samples').hidden=o.length>=14&&o.filter(r=>SAMPLE_TITLES.includes(r.title)).length>=14;
   $('official').innerHTML=o.length?o.map(r=>`<div class="item"><div class="meta"><b>${esc(fmtD(r.date))}</b>${r.date>today?'<span class="tag future">Scheduled</span>':''}<span>${esc(r.cat)}</span>${voiceTag(r)}</div><p style="font-weight:800">${esc(r.title)}</p><p>${esc(r.text)}</p>${r.voiceError?`<p class="err">${esc(r.voiceError)}</p>`:''}<div class="row">${audioBtn(r)}<button type="button" data-a="voice" data-kind="official" data-id="${esc(r.id)}">${r.audio?'Remake voice':'Make voice'}</button><button type="button" data-a="edit" data-id="${esc(r.id)}">Edit</button><button class="danger" type="button" data-a="delOfficial" data-id="${esc(r.id)}">Delete</button></div></div>`).join(''):'<p class="sub">No rants yet. Add one above, or add the 14 sample rants with the button above.</p>';
   const c=data.community;$('c-count').textContent=`(${c.length})`;
-  $('community').innerHTML=c.length?c.map(r=>`<div class="item"><div class="meta"><b>${esc(r.name||'Anonymous')}</b><span>${esc(r.cat)}</span><span>Approved ${esc(when(r.approvedAt))}</span>${voiceTag(r)}${r.star?'<span class="tag star">Rantastic!</span>':''}</div><p>${esc(r.text)}</p>${r.voiceError?`<p class="err">${esc(r.voiceError)}</p>`:''}<div class="row">${audioBtn(r)}<button type="button" data-a="star" data-id="${esc(r.id)}">${r.star?'Remove Rantastic! badge':'★ Give Rantastic! badge'}</button><button type="button" data-a="voice" data-kind="community" data-id="${esc(r.id)}">${r.audio?'Remake voice':'Make voice'}</button><button class="danger" type="button" data-a="delCommunity" data-id="${esc(r.id)}">Delete</button></div></div>`).join(''):'<p class="sub">None yet.</p>';
+  $('community').innerHTML=c.length?c.map(r=>`<div class="item"><div class="meta"><b>${esc(r.name||'Anonymous')}</b>${catPick('community',r)}<span>Approved ${esc(when(r.approvedAt))}</span>${voiceTag(r)}${r.star?'<span class="tag star">Rantastic!</span>':''}</div><p>${esc(r.text)}</p>${r.voiceError?`<p class="err">${esc(r.voiceError)}</p>`:''}<div class="row">${audioBtn(r)}<button type="button" data-a="star" data-id="${esc(r.id)}">${r.star?'Remove Rantastic! badge':'★ Give Rantastic! badge'}</button><button type="button" data-a="voice" data-kind="community" data-id="${esc(r.id)}">${r.audio?'Remake voice':'Make voice'}</button><button class="danger" type="button" data-a="delCommunity" data-id="${esc(r.id)}">Delete</button></div></div>`).join(''):'<p class="sub">None yet.</p>';
   // keep checking while any voice is being made
-  clearTimeout(poll);if([...o,...c].some(r=>r.voice==='working'))poll=setTimeout(refresh,6000);
+  clearTimeout(poll);if([...o,...c,s].some(r=>r.voice==='working'))poll=setTimeout(refresh,6000);
 }
 async function refresh(){try{data=await api({action:'list'});render()}catch(e){toast(e.message)}}
 
@@ -160,6 +170,7 @@ document.addEventListener('click',async e=>{
     else if(a==='reject'){await api({action:'reject',id});toast('Rejected.')}
     else if(a==='voice'){await api({action:'voice',kind:b.dataset.kind,id});toast('Making the voice. It takes about a minute.')}
     else if(a==='delOfficial'){await api({action:'deleteOfficial',id});toast('Deleted.')}
+    else if(a==='makeSfx'){await api({action:'sfx'});toast('Making the Rantastic! shout. It takes about a minute.')}
     else if(a==='star'){const r=await api({action:'star',id});toast(r.star?'Rantastic! badge given. It now shows at the top of the visitor rants.':'Badge removed.')}
     else if(a==='delCommunity'){await api({action:'deleteCommunity',id});toast('Deleted.')}
     else if(a==='samples'){const r=await api({action:'importSamples',voice:true,today});toast(`${r.added} sample rants added. Their voices are being made, one about every minute.`)}
