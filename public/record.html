@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Record mode · The Rant Key</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--red:#D62E21;--yel:#FFD23F;--night:#16161A}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:#0b0b0d;color:#fff;font-family:Inter,system-ui,sans-serif}
+body{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,select{font:700 15px Inter,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* the 9:16 frame that gets recorded */
+#stage{position:relative;width:min(100vw,calc(100dvh*9/16));aspect-ratio:9/16;overflow:hidden;container-type:inline-size;
+  background:radial-gradient(circle at 50% 72%,#2b2c35 0,#16161A 58%);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.brand{position:absolute;left:0;right:0;top:5.5cqw;display:flex;align-items:center;justify-content:center;gap:2.6cqw;font:400 7.4cqw/1 Bangers,Impact,sans-serif;letter-spacing:.05em}
+.brand i{width:10cqw;height:6.2cqw;border-radius:1.4cqw;background:var(--red);box-shadow:0 .8cqw 0 #7A120C;transform:rotate(-5deg);display:grid;place-items:center}
+.brand i svg{width:4.6cqw;height:4.6cqw}
+.meta{position:absolute;left:0;right:0;top:17cqw;display:flex;flex-wrap:wrap;justify-content:center;gap:2cqw;font-weight:800;font-size:3.4cqw;color:#C9C9D2}
+.meta .cat{background:var(--red);color:#fff;border-radius:999px;padding:1cqw 3cqw}
+.meta .when{padding:1cqw 0}
+#title{position:absolute;left:6cqw;right:6cqw;top:28cqw;margin:0;text-align:center;font:400 12.5cqw/1 Bangers,Impact,sans-serif;letter-spacing:.03em;text-shadow:1.1cqw 1.1cqw 0 var(--red);text-wrap:balance;transition:transform .35s,opacity .35s}
+#cap{position:absolute;z-index:3;left:5cqw;right:5cqw;top:68cqw;height:48cqw;display:flex;align-items:center;justify-content:center;text-align:center;margin:0;
+  font:900 8.6cqw/1.12 Inter,system-ui,sans-serif;letter-spacing:-.01em;text-wrap:balance;color:#fff;
+  -webkit-text-stroke:1.6cqw #16161A;paint-order:stroke fill}
+#cap.shout{font:400 17cqw/1 Bangers,Impact,sans-serif;color:var(--yel);letter-spacing:.04em;transform:rotate(-4deg)}
+#cap.hint{font:800 4.6cqw/1.3 Inter,sans-serif;-webkit-text-stroke:0;color:#A9A9B4}
+#cap.pop{animation:cpop .22s ease-out}
+@keyframes cpop{from{transform:scale(.88);opacity:.2}}
+#cap.shout.pop{animation:spop .35s cubic-bezier(.2,1.8,.4,1)}
+@keyframes spop{from{transform:rotate(-4deg) scale(.4)}to{transform:rotate(-4deg) scale(1)}}
+/* the key */
+#kw{position:absolute;left:50%;top:128cqw;width:62cqw;height:26cqw;transform:translateX(-50%)}
+#burst{position:absolute;left:-19cqw;top:-24cqw;width:100cqw;height:74cqw;pointer-events:none;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06) rotate(4deg)}}
+.go #burst{animation:boom .6s ease-out}
+@keyframes boom{40%{transform:scale(1.5) rotate(-10deg)}}
+.bolt{position:absolute;pointer-events:none}
+#key{position:absolute;inset:0;border:0;border-radius:4.4cqw;cursor:pointer;background:linear-gradient(180deg,#F0473A,var(--red));
+  box-shadow:0 2.4cqw 0 #7A120C,0 0 0 1.6cqw #16161A,0 4cqw 9cqw rgba(0,0,0,.55);transform:rotate(-5deg);
+  display:flex;align-items:center;justify-content:center;gap:3.4cqw;color:#fff;font:400 13cqw/1 Bangers,Impact,sans-serif;letter-spacing:.06em;transition:transform .09s,box-shadow .09s}
+#key svg{width:11cqw;height:11cqw}
+#key:active,#key.down{transform:rotate(-5deg) translateY(1.2cqw);box-shadow:0 .8cqw 0 #7A120C,0 0 0 1.6cqw #16161A,0 0 12cqw rgba(255,210,63,.65)}
+#key:focus-visible{outline:1cqw solid var(--yel);outline-offset:2cqw}
+.fly{position:absolute;left:50%;top:50%;z-index:4;pointer-events:none;font:400 9cqw Bangers,Impact,sans-serif;color:var(--yel);text-shadow:.6cqw .6cqw 0 #16161A;animation:fly .9s ease-out forwards}
+@keyframes fly{from{transform:translate(-50%,-50%) scale(.3);opacity:1}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.15) rotate(var(--r));opacity:0}}
+.foot{position:absolute;left:0;right:0;bottom:6cqw;text-align:center;font-weight:800;font-size:4.4cqw;color:var(--yel)}
+.foot span{color:#C9C9D2;font-weight:700}
+/* end card */
+#end{position:absolute;z-index:6;inset:0;background:radial-gradient(circle at 50% 45%,#2b2c35 0,#16161A 62%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4cqw;text-align:center;padding:8cqw;animation:fade .4s ease-out}
+@keyframes fade{from{opacity:0}}
+#end p{margin:0}
+#end .l1{font:800 6cqw/1.2 Inter,sans-serif;color:#D6D6DD}
+#end .l2{font:400 12cqw/.95 Bangers,Impact,sans-serif;letter-spacing:.03em;text-shadow:1.2cqw 1.2cqw 0 var(--red)}
+#end .stk{margin-top:4cqw;background:var(--yel);color:#16161A;font:400 9cqw/1 Bangers,Impact,sans-serif;letter-spacing:.05em;padding:2.6cqw 6cqw 1.8cqw;border-radius:999px;transform:rotate(-5deg);box-shadow:0 1.2cqw 0 #a8861a}
+#end .l3{font:700 4.4cqw/1.3 Inter,sans-serif;color:#A9A9B4;margin-top:5cqw}
+
+/* controls: not part of the video */
+#ctl{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:20;width:min(560px,calc(100vw - 20px));
+  background:rgba(28,29,35,.96);border:1px solid #34353f;border-radius:16px;padding:14px 16px;box-shadow:0 14px 40px rgba(0,0,0,.5);display:grid;gap:10px}
+#ctl h1{margin:0;font:400 26px/1 Bangers,Impact,sans-serif;letter-spacing:.05em}
+#ctl p{margin:0;font-size:14px;line-height:1.45;color:#C9C9D2}
+#ctl label{font-size:13px;font-weight:800;color:#C9C9D2}
+#ctl select{width:100%;min-height:44px;font-size:16px;border-radius:10px;border:1px solid #3a3b45;background:#121216;color:#fff;padding:0 10px}
+#ctl .row{display:flex;gap:8px;flex-wrap:wrap}
+#ctl button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #3a3b45;background:transparent;color:#fff;cursor:pointer}
+#ctl .go{background:var(--red);border-color:var(--red)}
+#ctl a{color:var(--yel)}
+#ctl button:focus-visible,#ctl select:focus-visible,#ctl a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+#showctl{position:fixed;left:8px;top:max(8px,env(safe-area-inset-top));z-index:19;width:44px;height:44px;border-radius:12px;border:1px solid #34353f;background:rgba(28,29,35,.9);color:#fff;font-size:20px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div id="stage" aria-label="Video frame">
+  <div class="brand" aria-hidden="true"><i><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v6h5l12 7V6L9 13H4z" fill="#fff"/><path d="M26 11c1.5 1.4 1.5 8.6 0 10"/></svg></i>THE RANT KEY</div>
+  <div class="meta"><span class="cat" id="cat">Today's rant</span><span class="when" id="when"></span></div>
+  <h2 id="title">Loading…</h2>
+  <p id="cap" class="hint" aria-live="polite">Tap the key</p>
+  <div id="kw">
+    <svg id="burst" viewBox="0 0 200 200" aria-hidden="true">
+      <polygon points="100,4 118,52 166,22 146,72 196,74 152,102 192,138 140,132 150,184 108,148 84,196 74,146 24,170 50,124 4,104 52,86 18,42 70,58" fill="#FFD23F" stroke="#16161A" stroke-width="4" stroke-linejoin="round"/>
+      <polygon points="100,30 112,62 146,44 132,78 168,82 136,100 162,126 128,122 134,156 106,132 88,164 82,128 46,144 66,112 34,98 68,86 46,58 80,70" fill="#FF8A2B"/>
+    </svg>
+    <svg class="bolt" viewBox="0 0 40 70" aria-hidden="true" style="left:-14cqw;top:-20cqw;width:10cqw;height:17cqw;transform:rotate(-18deg)"><polygon points="24,2 4,38 18,38 10,68 36,26 22,26 30,2" fill="#fff" stroke="#16161A" stroke-width="3" stroke-linejoin="round"/></svg>
+    <svg class="bolt" viewBox="0 0 40 70" aria-hidden="true" style="right:-14cqw;top:-22cqw;width:11cqw;height:19cqw;transform:rotate(20deg)"><polygon points="24,2 4,38 18,38 10,68 36,26 22,26 30,2" fill="#fff" stroke="#16161A" stroke-width="3" stroke-linejoin="round"/></svg>
+    <button id="key" type="button" aria-label="Start: play the rant"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13v6h5l12 7V6L9 13H4z" fill="#fff"/><path d="M9 19l2 7h3l-1.5-6"/><path d="M25 11c1.5 1.4 1.5 8.6 0 10"/><path d="M28 8c3 3 3 13 0 16"/></svg>RANT</button>
+  </div>
+  <div class="foot">TheRantKey.com <span>· #Rantastic</span></div>
+  <div id="end" hidden>
+    <p class="l1">Press the key at</p>
+    <p class="l2">TheRantKey.com</p>
+    <p class="stk">Rantastic!</p>
+    <p class="l3">A new rant every day. Read aloud.</p>
+  </div>
+</div>
+
+<div id="ctl" role="dialog" aria-label="Record mode controls">
+  <h1>Record mode</h1>
+  <p>1. Pick a rant. 2. Start your phone's or computer's <b>screen recording</b>. 3. Tap the red key. This panel hides itself. When the end card shows, stop recording. Tap the frame to reset.</p>
+  <label for="pick">Rant</label>
+  <select id="pick"><option>Loading rants…</option></select>
+  <div class="row"><button type="button" class="go" id="hide">Hide panel</button><a href="/admin.html" style="align-self:center;font-weight:700;font-size:14px">Admin</a><a href="/" style="align-self:center;font-weight:700;font-size:14px">Site</a></div>
+  <p id="note" style="font-size:13px;color:#A9A9B4"></p>
+</div>
+<button id="showctl" type="button" aria-label="Show controls" hidden>⚙</button>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date(),todayStr=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+const localDay=t=>{const d=new Date(t||Date.now());return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const fmtDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let rants=[],speed=1.2,sfx=null,sel=null,running=false,ended=false,seq=0;
+
+/* ---------- load the rants ---------- */
+async function load(){
+  try{
+    const res=await fetch('/api/rants',{headers:{accept:'application/json'}});
+    if(!res.ok)throw new Error(res.status);
+    const d=await res.json();
+    if(Number.isFinite(d.speed))speed=Math.min(2,Math.max(.5,d.speed));
+    if(d.sfx&&d.sfx.id&&d.sfx.v)sfx=d.sfx;
+    const off=(d.official||[]).filter(r=>r.date<=todayStr).map(r=>({...r,kind:'official'}));
+    const com=(d.community||[]).map(c=>({id:c.id,cat:c.cat,title:`From ${c.name||'Anonymous'}`,text:c.text,audio:c.audio,date:localDay(c.at),kind:'community'}));
+    rants=[...off,...com];
+  }catch(e){rants=[]}
+  const pick=$('pick');
+  if(!rants.length){pick.innerHTML='<option>No rants found</option>';$('title').textContent='No rants yet';$('note').textContent="Couldn't load your rants. Add one on the admin page, then reload this page.";return}
+  pick.innerHTML=rants.map((r,i)=>`<option value="${i}">${i===0&&r.kind==='official'?"Today's rant: ":r.kind==='community'?'Visitor: ':''}${esc(r.title)}${r.kind==='official'?' ('+esc(fmtDate(r.date))+')':''}</option>`).join('');
+  pick.value='0';choose(0);
+  const notes=[];if(!sfx)notes.push('No "Rantastic!" shout yet: make it on the admin page.');
+  $('note').textContent=notes.join(' ');
+}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function choose(i){
+  sel=rants[i];if(!sel)return;reset();
+  $('cat').textContent=sel.cat;
+  $('when').textContent=sel.kind==='community'?'From the people':(sel.date===todayStr?"Today's rant":fmtDate(sel.date));
+  $('title').textContent=sel.kind==='community'?'Rant from the people':sel.title;
+  if(!sel.audio)$('note').textContent='This rant has no AI voice yet, so it will use the device voice. Make its voice on the admin page first.';
+  else $('note').textContent=sfx?'':'No "Rantastic!" shout yet: make it on the admin page.';
+}
+$('pick').addEventListener('change',e=>choose(+e.target.value));
+
+// What the voice says: the title then the rant for your rants, just the rant for visitor rants.
+const spokenText=r=>r.kind==='official'?(/[.!?]$/.test(r.title)?`${r.title} ${r.text}`:`${r.title}. ${r.text}`):r.text;
+
+/* ---------- captions: split the spoken words into short chunks, timed by length ---------- */
+let chunks=[],total=1;
+function buildChunks(text){
+  const words=text.replace(/\s+/g,' ').trim().split(' ');chunks=[];let cur=[],start=0,pos=0,w=0;
+  const push=()=>{if(!cur.length)return;const t=cur.join(' ');chunks.push({t,start,from:w});w+=t.length+(/[.!?]$/.test(t)?8:/[,;:]$/.test(t)?4:1);start=pos;cur=[]};
+  for(const word of words){if(!cur.length)start=pos;cur.push(word);pos+=word.length+1;if(cur.length>=5||/[.!?,;:]$/.test(word)&&cur.length>=2)push()}
+  push();total=w||1;
+}
+function capAt(frac){const target=frac*total;let i=0;for(let k=0;k<chunks.length;k++){if(chunks[k].from<=target)i=k}return i}
+function capByChar(ci){let i=0;for(let k=0;k<chunks.length;k++){if(chunks[k].start<=ci)i=k}return i}
+let lastCap=-1;
+function showCap(i){if(i===lastCap||!chunks[i])return;lastCap=i;const c=$('cap');c.className='';c.textContent=chunks[i].t;void c.offsetWidth;c.classList.add('pop')}
+
+/* ---------- sound ---------- */
+let ac=null;const ctx=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac};
+function boom(){
+  const a=ctx();if(!a)return;const t=a.currentTime;
+  const len=a.sampleRate*0.7,buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2);
+  const n=a.createBufferSource();n.buffer=buf;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(3200,t);f.frequency.exponentialRampToValueAtTime(140,t+0.6);
+  const g=a.createGain();g.gain.setValueAtTime(0.9,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.7);n.connect(f).connect(g).connect(a.destination);n.start(t);
+  const o=a.createOscillator(),og=a.createGain();o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+0.35);
+  og.gain.setValueAtTime(1,t);og.gain.exponentialRampToValueAtTime(0.001,t+0.45);o.connect(og).connect(a.destination);o.start(t);o.stop(t+0.5);
+}
+function burst(){
+  const kw=$('kw');kw.classList.remove('go');void kw.offsetWidth;kw.classList.add('go');if(reduce.matches)return;
+  const words=['!','RANT!','UGH!','?!','POW!','!!','WHY?!','!'];
+  for(let i=0;i<9;i++){const s=document.createElement('span');s.className='fly';s.setAttribute('aria-hidden','true');const a=i/9*Math.PI*2+Math.random()*.5,d=26+Math.random()*16;
+    s.textContent=words[i%words.length];s.style.setProperty('--x',Math.cos(a)*d+'cqw');s.style.setProperty('--y',Math.sin(a)*d*.8+'cqw');s.style.setProperty('--r',(Math.random()*60-30)+'deg');if(i%3===0)s.style.color='#fff';
+    kw.appendChild(s);setTimeout(()=>s.remove(),950)}
+}
+const el=new Audio();el.preload='auto';
+const audioUrl=r=>`/api/audio?id=${encodeURIComponent(r.id)}&v=${encodeURIComponent(r.audio)}`;
+function setSrc(u){if(el.dataset.u!==u){el.dataset.u=u;el.src=u}}
+
+/* ---------- run ---------- */
+function start(){
+  if(running||!sel)return;
+  running=true;ended=false;const tok=++seq;
+  $('ctl').hidden=true;$('showctl').hidden=true;
+  const key=$('key');key.classList.add('down');setTimeout(()=>key.classList.remove('down'),160);
+  boom();burst();
+  const spoken=spokenText(sel);
+  buildChunks(spoken);lastCap=-1;
+  const c=$('cap');c.className='shout';c.textContent='Rantastic!';void c.offsetWidth;c.classList.add('pop');
+  // speech needs unlocking during the tap on phones
+  try{window.speechSynthesis&&speechSynthesis.speak(new SpeechSynthesisUtterance(' '))}catch(e){}
+  let done=false;const next=()=>{if(done||seq!==tok)return;done=true;setTimeout(()=>{if(seq===tok)rant(tok)},180)};
+  if(sfx){
+    setSrc(`/api/audio?id=${encodeURIComponent(sfx.id)}&v=${encodeURIComponent(sfx.v)}`);
+    el.muted=false;el.defaultPlaybackRate=el.playbackRate=1;try{el.currentTime=0}catch(e){}
+    el.onended=next;el.onerror=next;el.ontimeupdate=null;el.play().catch(next);setTimeout(next,4000);
+  }else{
+    if(sel.audio){setSrc(audioUrl(sel));el.muted=true;const p=el.play();if(p)p.then(()=>{if(seq===tok&&!done){el.pause();try{el.currentTime=0}catch(e){}}el.muted=false}).catch(()=>{el.muted=false})}
+    setTimeout(next,1100);
+  }
+}
+function rant(tok){
+  if(sel.audio){
+    setSrc(audioUrl(sel));el.muted=false;el.preservesPitch=true;el.defaultPlaybackRate=el.playbackRate=speed;try{el.currentTime=0}catch(e){}
+    el.ontimeupdate=()=>{if(seq!==tok||!el.duration)return;showCap(capAt(el.currentTime/el.duration))};
+    el.onended=()=>{if(seq===tok)finish()};el.onerror=()=>{if(seq===tok)speak(tok)};
+    showCap(0);el.play().catch(()=>{if(seq===tok)speak(tok)});
+  }else speak(tok);
+}
+function speak(tok){
+  const spoken=spokenText(sel);
+  try{
+    const u=new SpeechSynthesisUtterance(spoken);u.rate=Math.min(2,1.05*speed);u.pitch=.9;
+    u.onboundary=e=>{if(seq===tok&&typeof e.charIndex==='number')showCap(capByChar(e.charIndex))};
+    u.onend=u.onerror=()=>{if(seq===tok)finish()};
+    showCap(0);speechSynthesis.cancel();speechSynthesis.speak(u);
+  }catch(e){finish()}
+}
+function finish(){
+  const tok=seq;setTimeout(()=>{if(seq!==tok)return;ended=true;$('end').hidden=false},500);
+}
+function reset(){
+  seq++;running=false;ended=false;try{el.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}
+  $('end').hidden=true;const c=$('cap');c.className='hint';c.textContent='Tap the key';lastCap=-1;
+}
+$('key').addEventListener('click',e=>{e.stopPropagation();start()});
+$('stage').addEventListener('click',()=>{if(ended){reset();$('ctl').hidden=false}});
+$('hide').addEventListener('click',()=>{$('ctl').hidden=true;$('showctl').hidden=false});
+$('showctl').addEventListener('click',()=>{$('ctl').hidden=false;$('showctl').hidden=true;if(running&&!ended)reset()});
+addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&document.activeElement===document.body){e.preventDefault();start()}});
+load();
+}
+</script>
+</body>
+</html>
