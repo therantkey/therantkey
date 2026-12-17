@@ -1,18 +1,10 @@
-// Background function: makes the ElevenLabs voice for one rant and saves it.
+// Background function: makes ElevenLabs voices and saves them.
+// Takes one rant ({kind, id}) or a list ({items: [{kind, id}, ...]}) and works through
+// them one at a time, so ElevenLabs isn't hit with many requests at once.
 // Netlify answers the caller straight away and lets this run for up to 15 minutes.
 import { rantsStore, audioStore, makeVoice, isAdmin, validId } from "../../lib/shared.mjs";
 
-export default async (req) => {
-  if (req.method !== "POST" || !isAdmin(req)) return;
-  let body;
-  try {
-    body = await req.json();
-  } catch {
-    return;
-  }
-  const { kind, id } = body || {};
-  if (!["official", "community"].includes(kind) || !validId(id)) return;
-
+async function voiceOne(kind, id) {
   const store = rantsStore();
   const key = `${kind}/${id}`;
   const item = await store.get(key, { type: "json" });
@@ -36,4 +28,21 @@ export default async (req) => {
     return;
   }
   await store.setJSON(key, { ...latest, ...update });
+}
+
+export default async (req) => {
+  if (req.method !== "POST" || !isAdmin(req)) return;
+  let body;
+  try {
+    body = await req.json();
+  } catch {
+    return;
+  }
+  const list = Array.isArray(body?.items) ? body.items : [body];
+  const valid = list
+    .filter((x) => x && ["official", "community"].includes(x.kind) && validId(x.id))
+    .slice(0, 200);
+  for (const { kind, id } of valid) {
+    await voiceOne(kind, id);
+  }
 };

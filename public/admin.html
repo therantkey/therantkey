@@ -86,6 +86,12 @@ section h2{font-size:34px;margin-bottom:6px}
 
     <section aria-labelledby="o-h">
       <h2 id="o-h">Your rants <span id="o-count" style="color:var(--mute)"></span></h2>
+      <p class="sub">Voices are made one after another, about a minute each. Each one uses ElevenLabs credits.</p>
+      <div class="row" style="margin-bottom:16px">
+        <button type="button" data-a="samples" id="b-samples">Add the 14 sample rants, with voices</button>
+        <button type="button" data-a="voiceMissing">Make voices for any without one</button>
+        <button type="button" class="danger" data-a="voiceRedo">Remake ALL voices</button>
+      </div>
       <div id="official"></div>
     </section>
 
@@ -99,6 +105,7 @@ section h2{font-size:34px;margin-bottom:6px}
 
 <script>
 {
+const SAMPLE_TITLES=["The incredible shrinking snack bag", "Accept all cookies. Or else.", "Unexpected item in the bagging area", "The campaign ad that never ends", "Tipping screens have gone rogue", "Breaking news, broken news", "Subscribe to your own car", "Your password must contain a haiku", "Reply-all apocalypse", "Everything is a subscription now", "Government websites from 2003", "Doomscroll, rinse, repeat", "Junk fees on top of fees", "Updates at the worst possible time"];
 const CATS=['Politics & government','Society & culture','Current events','Corporate greed','Tech & social media','Everyday absurdities'];
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -131,8 +138,8 @@ function render(){
   $('warns').innerHTML=w.map(t=>`<p class="warn">${esc(t)}</p>`).join('');
   const q=data.pending;$('q-count').textContent=q.length?`(${q.length})`:'';
   $('queue').innerHTML=q.length?q.map(r=>`<div class="item"><div class="meta"><b>${esc(r.name||'Anonymous')}</b><span>${esc(r.cat)}</span><span>${esc(when(r.createdAt))}</span></div><p>${esc(r.text)}</p><div class="row"><button class="good" type="button" data-a="approve" data-voice="1" data-id="${esc(r.id)}">Approve + voice</button><button type="button" data-a="approve" data-voice="" data-id="${esc(r.id)}">Approve, no voice</button><button class="danger" type="button" data-a="reject" data-id="${esc(r.id)}">Reject</button></div></div>`).join(''):'<p class="sub">Nothing waiting right now.</p>';
-  const o=data.official;$('o-count').textContent=`(${o.length})`;
-  $('official').innerHTML=o.length?o.map(r=>`<div class="item"><div class="meta"><b>${esc(fmtD(r.date))}</b>${r.date>today?'<span class="tag future">Scheduled</span>':''}<span>${esc(r.cat)}</span>${voiceTag(r)}</div><p style="font-weight:800">${esc(r.title)}</p><p>${esc(r.text)}</p>${r.voiceError?`<p class="err">${esc(r.voiceError)}</p>`:''}<div class="row">${audioBtn(r)}<button type="button" data-a="voice" data-kind="official" data-id="${esc(r.id)}">${r.audio?'Remake voice':'Make voice'}</button><button type="button" data-a="edit" data-id="${esc(r.id)}">Edit</button><button class="danger" type="button" data-a="delOfficial" data-id="${esc(r.id)}">Delete</button></div></div>`).join(''):'<p class="sub">No rants yet. Add one above, or start with the 14 sample rants.</p><button type="button" data-a="samples">Load the 14 sample rants</button>';
+  const o=data.official;$('o-count').textContent=`(${o.length})`;$('b-samples').hidden=o.length>=14&&o.filter(r=>SAMPLE_TITLES.includes(r.title)).length>=14;
+  $('official').innerHTML=o.length?o.map(r=>`<div class="item"><div class="meta"><b>${esc(fmtD(r.date))}</b>${r.date>today?'<span class="tag future">Scheduled</span>':''}<span>${esc(r.cat)}</span>${voiceTag(r)}</div><p style="font-weight:800">${esc(r.title)}</p><p>${esc(r.text)}</p>${r.voiceError?`<p class="err">${esc(r.voiceError)}</p>`:''}<div class="row">${audioBtn(r)}<button type="button" data-a="voice" data-kind="official" data-id="${esc(r.id)}">${r.audio?'Remake voice':'Make voice'}</button><button type="button" data-a="edit" data-id="${esc(r.id)}">Edit</button><button class="danger" type="button" data-a="delOfficial" data-id="${esc(r.id)}">Delete</button></div></div>`).join(''):'<p class="sub">No rants yet. Add one above, or add the 14 sample rants with the button above.</p>';
   const c=data.community;$('c-count').textContent=`(${c.length})`;
   $('community').innerHTML=c.length?c.map(r=>`<div class="item"><div class="meta"><b>${esc(r.name||'Anonymous')}</b><span>${esc(r.cat)}</span><span>Approved ${esc(when(r.approvedAt))}</span>${voiceTag(r)}</div><p>${esc(r.text)}</p>${r.voiceError?`<p class="err">${esc(r.voiceError)}</p>`:''}<div class="row">${audioBtn(r)}<button type="button" data-a="voice" data-kind="community" data-id="${esc(r.id)}">${r.audio?'Remake voice':'Make voice'}</button><button class="danger" type="button" data-a="delCommunity" data-id="${esc(r.id)}">Delete</button></div></div>`).join(''):'<p class="sub">None yet.</p>';
   // keep checking while any voice is being made
@@ -145,7 +152,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
   if(a==='listen'){if(audio){audio.pause();audio=null;b.textContent='▶ Listen';return}audio=new Audio(`/api/audio?id=${encodeURIComponent(id)}&v=${encodeURIComponent(b.dataset.v)}`);b.textContent='■ Stop';audio.onended=()=>{audio=null;b.textContent='▶ Listen'};audio.play().catch(()=>{audio=null;b.textContent='▶ Listen';toast('Could not play that audio.')});return}
   if(a==='edit'){const r=data.official.find(x=>x.id===id);if(!r)return;editing=id;$('a-date').value=r.date;$('a-cat').value=r.cat;$('a-title').value=r.title;$('a-text').value=r.text;$('a-count').textContent=r.text.length+' / 1500';$('a-voice').checked=!r.audio;$('a-mode').textContent='Edit rant';$('a-save').textContent='Save changes';$('a-cancel').hidden=false;$('aform').scrollIntoView({behavior:'smooth'});return}
-  if((a==='delOfficial'||a==='delCommunity'||a==='reject')&&b.dataset.sure!=='1'){b.dataset.sure='1';const old=b.textContent;b.textContent='Click again to confirm';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent=old}},4000);return}
+  if((a==='delOfficial'||a==='delCommunity'||a==='reject'||a==='voiceRedo')&&b.dataset.sure!=='1'){b.dataset.sure='1';const old=b.textContent;b.textContent='Click again to confirm';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent=old}},4000);return}
   b.disabled=true;
   try{
     if(a==='approve'){await api({action:'approve',id,voice:!!b.dataset.voice});toast(b.dataset.voice?'Approved. Voice is being made.':'Approved.')}
@@ -153,7 +160,9 @@ document.addEventListener('click',async e=>{
     else if(a==='voice'){await api({action:'voice',kind:b.dataset.kind,id});toast('Making the voice. It takes about a minute.')}
     else if(a==='delOfficial'){await api({action:'deleteOfficial',id});toast('Deleted.')}
     else if(a==='delCommunity'){await api({action:'deleteCommunity',id});toast('Deleted.')}
-    else if(a==='samples'){await api({action:'importSamples'});toast('Sample rants added.')}
+    else if(a==='samples'){const r=await api({action:'importSamples',voice:true,today});toast(`${r.added} sample rants added. Their voices are being made, one about every minute.`)}
+    else if(a==='voiceMissing'){const r=await api({action:'voiceAll'});toast(r.queued?`Making ${r.queued} voice${r.queued>1?'s':''}. About a minute each.`:'Every rant already has a voice.')}
+    else if(a==='voiceRedo'){const r=await api({action:'voiceAll',redo:true});toast(r.queued?`Remaking ${r.queued} voice${r.queued>1?'s':''}. About a minute each.`:'No rants to voice.')}
     await refresh();
   }catch(err){toast(err.message);b.disabled=false}
 });

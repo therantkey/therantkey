@@ -5,24 +5,35 @@ import {
 } from "../../lib/shared.mjs";
 import { SAMPLES } from "../../lib/samples.mjs";
 
-// Ask the background function to make (or remake) a voice.
-async function queueVoice(req, kind, id) {
+// Ask the background function to make (or remake) voices. Takes a list of {kind, id}.
+// One background job works through the whole list in order.
+async function queueVoices(req, list) {
   const store = rantsStore();
-  const key = `${kind}/${id}`;
-  const item = await store.get(key, { type: "json" });
-  if (!item) return false;
-  await store.setJSON(key, { ...item, voice: "working", voiceError: null });
+  const queued = [];
+  for (const { kind, id } of list) {
+    const key = `${kind}/${id}`;
+    const item = await store.get(key, { type: "json" });
+    if (!item) continue;
+    await store.setJSON(key, { ...item, voice: "working", voiceError: null });
+    queued.push({ kind, id });
+  }
+  if (!queued.length) return 0;
   const url = new URL("/.netlify/functions/voice-background", req.url);
   const res = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json", "x-admin-password": req.headers.get("x-admin-password") || "" },
-    body: JSON.stringify({ kind, id }),
+    body: JSON.stringify({ items: queued }),
   });
   if (!res.ok && res.status !== 202) {
-    await store.setJSON(key, { ...item, voice: "error", voiceError: `Could not start the voice job (${res.status}).` });
+    for (const { kind, id } of queued) {
+      const key = `${kind}/${id}`;
+      const item = await store.get(key, { type: "json" });
+      if (item) await store.setJSON(key, { ...item, voice: "error", voiceError: `Could not start the voice job (${res.status}).` });
+    }
   }
-  return true;
+  return queued.length;
 }
+const queueVoice = async (req, kind, id) => (await queueVoices(req, [{ kind, id }])) > 0;
 
 export default async (req) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -117,17 +128,41 @@ export default async (req) => {
     }
 
     case "importSamples": {
+      // Adds the sample rants dated before your earliest rant (or before today),
+      // so your own rant stays "today's rant". Samples already in the list are skipped.
       const existing = await listAll("official/");
-      if (existing.length) return json({ error: "You already have rants, so the samples weren't added." }, 409);
-      const today = new Date();
-      await Promise.all(
-        SAMPLES.map((s, i) => {
-          const d = new Date(today.getTime() - i * 864e5).toISOString().slice(0, 10);
-          const item = { id: newId(), date: d, cat: s.c, title: s.t, text: s.b, createdAt: Date.now() + i, audio: false, voice: "none" };
-          return store.setJSON(`official/${item.id}`, item);
-        })
-      );
-      return json({ ok: true });
+      const titles = new Set(existing.map((r) => r.title));
+      const todo = SAMPLES.filter((s) => !titles.has(s.t));
+      if (!todo.length) return json({ error: "The sample rants are already in your list." }, 409);
+      const earliest = existing.map((r) => r.date).sort()[0];
+      let start = new Date();
+      if (validDate(b.today)) start = new Date(b.today + "T12:00:00Z");
+      if (earliest) {
+        const e = new Date(earliest + "T12:00:00Z");
+        if (e < start) start = e;
+      }
+      const added = [];
+      for (let i = 0; i < todo.length; i++) {
+        const s = todo[i];
+        const d = new Date(start.getTime() - (i + 1) * 864e5).toISOString().slice(0, 10);
+        const item = { id: newId(), date: d, cat: s.c, title: s.t, text: s.b, createdAt: Date.now() + i, audio: false, voice: "none" };
+        await store.setJSON(`official/${item.id}`, item);
+        added.push({ kind: "official", id: item.id });
+      }
+      if (b.voice) await queueVoices(req, added);
+      return json({ ok: true, added: added.length });
+    }
+
+    case "voiceAll": {
+      // b.redo: remake every voice (e.g. after changing voice). Otherwise only rants without one.
+      const [official, community] = await Promise.all([listAll("official/"), listAll("community/")]);
+      const pick = (r) => r.voice !== "working" && (b.redo || !r.audio);
+      const list = [
+        ...official.filter(pick).map((r) => ({ kind: "official", id: r.id })),
+        ...community.filter(pick).map((r) => ({ kind: "community", id: r.id })),
+      ];
+      const n = await queueVoices(req, list);
+      return json({ ok: true, queued: n });
     }
 
     default:
