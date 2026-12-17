@@ -22,6 +22,7 @@ The website at https://therantkey.com.
 | `ELEVENLABS_MODEL` | Optional | Defaults to `eleven_v3` (the most dramatic). `eleven_multilingual_v2` is cheaper |
 | `OPENAI_API_KEY` | Optional | Turns on an automatic filter that blocks hateful or threatening visitor rants before they reach your queue |
 
+
 After adding or changing a setting, redeploy: Deploys, then Trigger deploy.
 
 ## Day to day
