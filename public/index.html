@@ -262,7 +262,7 @@ const fmtDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d
 const fmtAgo=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 
-let official=[],community=[],usingSamples=false;
+let official=[],community=[],usingSamples=false,speed=1.2;
 let cat=store.get('rk-cat','All topics');if(!CATS.includes(cat))cat='All topics';
 let cur=null,idx=0,pressed=false,soundOn=store.get('rk-sound',true)!==false;
 
@@ -285,13 +285,13 @@ let player=null,speaking=null;
 function stopVoice(){if(player){player.pause();player=null}try{speechSynthesis.cancel()}catch(e){}if(speaking){speaking(false);speaking=null}}
 function speakText(text,onState){
   stopVoice();
-  try{const u=new SpeechSynthesisUtterance(text);u.rate=1.05;u.pitch=0.9;u.onend=u.onerror=()=>{if(speaking===onState){onState(false);speaking=null}};speaking=onState;onState(true);speechSynthesis.speak(u)}catch(e){onState(false);toast("Your browser can't read this aloud.")}
+  try{const u=new SpeechSynthesisUtterance(text);u.rate=Math.min(2,1.05*speed);u.pitch=0.9;u.onend=u.onerror=()=>{if(speaking===onState){onState(false);speaking=null}};speaking=onState;onState(true);speechSynthesis.speak(u)}catch(e){onState(false);toast("Your browser can't read this aloud.")}
 }
 function playRant(r,onState){
   stopVoice();
   const text=r.title?`${r.title}. ${r.text}`:r.text;
   if(r.audio&&r.id){
-    const p=new Audio(`/api/audio?id=${encodeURIComponent(r.id)}&v=${encodeURIComponent(r.audio)}`);player=p;speaking=onState;onState(true);
+    const p=new Audio(`/api/audio?id=${encodeURIComponent(r.id)}&v=${encodeURIComponent(r.audio)}`);p.preservesPitch=true;p.defaultPlaybackRate=p.playbackRate=speed;player=p;speaking=onState;onState(true);
     p.onended=()=>{if(player===p){player=null;speaking=null;onState(false)}};
     p.onerror=()=>{if(player===p){player=null;speakText(text,onState)}};
     p.play().catch(()=>{if(player===p){player=null;speakText(text,onState)}});
@@ -392,6 +392,7 @@ async function load(){
     if(!res.ok)throw new Error(res.status);
     const data=await res.json();
     official=Array.isArray(data.official)?data.official:[];community=Array.isArray(data.community)?data.community:[];
+    if(Number.isFinite(data.speed))speed=Math.min(2,Math.max(0.5,data.speed));
     if(!official.length)useSamples();
   }catch(e){useSamples()}
   if(!pressed){$('r-cat').textContent=cat==='All topics'?'Today':cat}

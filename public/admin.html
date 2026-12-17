@@ -150,7 +150,7 @@ async function refresh(){try{data=await api({action:'list'});render()}catch(e){t
 let audio=null;
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
-  if(a==='listen'){if(audio){audio.pause();audio=null;b.textContent='▶ Listen';return}audio=new Audio(`/api/audio?id=${encodeURIComponent(id)}&v=${encodeURIComponent(b.dataset.v)}`);b.textContent='■ Stop';audio.onended=()=>{audio=null;b.textContent='▶ Listen'};audio.play().catch(()=>{audio=null;b.textContent='▶ Listen';toast('Could not play that audio.')});return}
+  if(a==='listen'){if(audio){audio.pause();audio=null;b.textContent='▶ Listen';return}audio=new Audio(`/api/audio?id=${encodeURIComponent(id)}&v=${encodeURIComponent(b.dataset.v)}`);audio.preservesPitch=true;audio.defaultPlaybackRate=audio.playbackRate=data.speed||1;b.textContent='■ Stop';audio.onended=()=>{audio=null;b.textContent='▶ Listen'};audio.play().catch(()=>{audio=null;b.textContent='▶ Listen';toast('Could not play that audio.')});return}
   if(a==='edit'){const r=data.official.find(x=>x.id===id);if(!r)return;editing=id;$('a-date').value=r.date;$('a-cat').value=r.cat;$('a-title').value=r.title;$('a-text').value=r.text;$('a-count').textContent=r.text.length+' / 1500';$('a-voice').checked=!r.audio;$('a-mode').textContent='Edit rant';$('a-save').textContent='Save changes';$('a-cancel').hidden=false;$('aform').scrollIntoView({behavior:'smooth'});return}
   if((a==='delOfficial'||a==='delCommunity'||a==='reject'||a==='voiceRedo')&&b.dataset.sure!=='1'){b.dataset.sure='1';const old=b.textContent;b.textContent='Click again to confirm';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent=old}},4000);return}
   b.disabled=true;

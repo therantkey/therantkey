@@ -1,6 +1,6 @@
 // POST /api/admin — everything the private admin page does. Needs the admin password.
 import {
-  json, clean, pickCat, newId, validId, validDate, listAll, isAdmin, sleep,
+  json, clean, pickCat, newId, validId, validDate, listAll, isAdmin, sleep, voiceSpeed,
   rantsStore, audioStore, LIMITS,
 } from "../../lib/shared.mjs";
 import { SAMPLES } from "../../lib/samples.mjs";
@@ -66,6 +66,7 @@ export default async (req) => {
         pending, community, official,
         voiceReady: Boolean(process.env.ELEVENLABS_API_KEY),
         filterOn: Boolean(process.env.OPENAI_API_KEY),
+        speed: voiceSpeed(),
       });
     }
 
