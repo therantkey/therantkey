@@ -86,6 +86,15 @@ export default async (req) => {
       return json({ ok: true });
     }
 
+    case "star": {
+      // Toggle the Rantastic! badge on a published visitor rant.
+      if (!validId(id)) return json({ error: "Bad id" }, 400);
+      const item = await store.get(`community/${id}`, { type: "json" });
+      if (!item) return json({ error: "That rant no longer exists." }, 404);
+      await store.setJSON(`community/${id}`, { ...item, star: !item.star });
+      return json({ ok: true, star: !item.star });
+    }
+
     case "deleteCommunity":
     case "deleteOfficial": {
       if (!validId(id)) return json({ error: "Bad id" }, 400);

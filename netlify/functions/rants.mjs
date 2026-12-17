@@ -9,9 +9,10 @@ export default async (req) => {
     const latest = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
     official = official.filter((r) => r.date <= latest);
     official.sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt));
-    community.sort((a, b) => (b.approvedAt || 0) - (a.approvedAt || 0));
+    // Rantastic! picks first, then newest.
+    community.sort((a, b) => (b.star ? 1 : 0) - (a.star ? 1 : 0) || (b.approvedAt || 0) - (a.approvedAt || 0));
     const pub = (r) => ({ id: r.id, date: r.date, cat: r.cat, title: r.title, text: r.text, audio: r.audio ? r.voiceAt || 1 : 0 });
-    const pubC = (r) => ({ id: r.id, name: r.name, cat: r.cat, text: r.text, at: r.approvedAt, audio: r.audio ? r.voiceAt || 1 : 0 });
+    const pubC = (r) => ({ id: r.id, name: r.name, cat: r.cat, text: r.text, at: r.approvedAt, star: !!r.star, audio: r.audio ? r.voiceAt || 1 : 0 });
     return json(
       { official: official.map(pub), community: community.slice(0, 200).map(pubC), speed: voiceSpeed() },
       200,

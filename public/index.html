@@ -175,6 +175,8 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid va
 .people .lede{margin:-12px 0 24px;color:var(--mute);max-width:60ch}
 .clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
 .citem{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px;display:grid;gap:10px;align-content:start}
+.citem.star{border-color:var(--yel)}
+.badge{justify-self:start;background:var(--yel);color:#16161A;font:400 18px/1 Bangers,Impact,sans-serif;letter-spacing:.05em;padding:6px 12px 4px;border-radius:999px;transform:rotate(-2deg)}
 .citem p{margin:0;font-size:17px;white-space:pre-line;overflow-wrap:anywhere}
 .citem .who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--mute);font-weight:600}
 .citem .who b{color:var(--ink)}
@@ -184,7 +186,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid va
 </style>
 <section class="people" id="people" aria-labelledby="c-h">
   <div class="wrap">
-    <h2 id="c-h">Rants from the people</h2>
+    <h2 id="c-h">Rantastic rants from the people</h2>
     <p class="lede">Rants sent in by visitors, read aloud in all their glory. Every one is checked before it goes up.</p>
     <div class="clist" id="clist"></div>
     <button type="button" id="c-more" hidden>Show more rants</button>
@@ -238,7 +240,7 @@ textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px soli
       <div>
         <p style="margin:0 0 12px;font-weight:800">How it works</p>
         <ul class="rules">
-          <li>Every rant is read by a human before it goes up. Approved rants appear in "Rants from the people" with an AI voice.</li>
+          <li>Every rant is read by a human before it goes up. Approved rants appear in "Rantastic rants from the people" with an AI voice, and the best ones get a Rantastic! badge.</li>
           <li>Rant about things, not private people. No hate, threats, harassment, personal details or links.</li>
           <li>Keep it under 500 characters.</li>
           <li>"Robot preview" reads your rant in your device's built-in robot voice, just so you can hear how it flows. Once approved, your rant gets the real Rant Key voice.</li>
@@ -351,8 +353,8 @@ const published=()=>official.filter(r=>r.date<=todayStr);
 const pool=()=>{const p=published();return cat==='All topics'?p:p.filter(r=>r.cat===cat)};
 function show(r,label){
   cur=r;$('r-cat').textContent=r.cat;$('r-date').textContent=label;$('r-title').textContent=r.title;$('r-body').textContent=r.text;
-  $('b-x').href='https://x.com/intent/tweet?text='+encodeURIComponent(`${r.title}: ${r.text}`.slice(0,200))+'&hashtags=TheRantKey&url='+encodeURIComponent(SITE);
-  $('b-threads').href='https://www.threads.net/intent/post?text='+encodeURIComponent(`${r.title}: ${r.text} #TheRantKey ${SITE}`);
+  $('b-x').href='https://x.com/intent/tweet?text='+encodeURIComponent(`${r.title}: ${r.text}`.slice(0,200))+'&hashtags=TheRantKey,Rantastic&url='+encodeURIComponent(SITE);
+  $('b-threads').href='https://www.threads.net/intent/post?text='+encodeURIComponent(`${r.title}: ${r.text} #TheRantKey #Rantastic ${SITE}`);
   const c=$('card');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');listenState(false);
 }
 function current(){const p=pool();if(!p.length)return null;return p[((idx%p.length)+p.length)%p.length]}
@@ -363,7 +365,7 @@ async function copy(text,msg){try{await navigator.clipboard.writeText(text);toas
 function chips(){$('chips').innerHTML=CATS.map(c=>`<button type="button" class="chip" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}
 function burst(){
   const stage=$('rk');if(reduce.matches)return;stage.classList.remove('boom');void stage.offsetWidth;stage.classList.add('boom');
-  const words=['!','!!','RANT!','UGH!','?!','POW!','!','WHY?!'];
+  const words=['!','RANTASTIC!','RANT!','UGH!','?!','POW!','!!','WHY?!'];
   for(let i=0;i<10;i++){const s=document.createElement('span');s.className='fly';s.setAttribute('aria-hidden','true');const a=i/10*Math.PI*2+Math.random()*.5,d=14+Math.random()*12;
     s.textContent=words[i%words.length];s.style.setProperty('--x',Math.cos(a)*d+'em');s.style.setProperty('--y',Math.sin(a)*d*.7+'em');s.style.setProperty('--r',(Math.random()*60-30)+'deg');if(i%3===0)s.style.color='#fff';
     stage.appendChild(s);setTimeout(()=>s.remove(),850)}
@@ -386,12 +388,12 @@ function past(){
 let shown=12;
 function renderCommunity(){
   const list=community.slice(0,shown);
-  $('clist').innerHTML=list.length?list.map((r,i)=>`<article class="citem"><div class="who"><b>${esc(r.name||'Anonymous')}</b><span>· ${esc(r.cat)}</span><span>· ${esc(fmtAgo(r.at))}</span></div><p>${esc(r.text)}</p><div class="row"><button type="button" data-a="play" data-i="${i}" aria-pressed="false">▶ Play</button><button type="button" data-a="copy" data-i="${i}">Copy</button></div></article>`).join(''):'<p class="empty">No rants from the people yet. Be the first. Scroll down and add yours!</p>';
+  $('clist').innerHTML=list.length?list.map((r,i)=>`<article class="citem${r.star?' star':''}">${r.star?'<span class="badge">Rantastic!</span>':''}<div class="who"><b>${esc(r.name||'Anonymous')}</b><span>· ${esc(r.cat)}</span><span>· ${esc(fmtAgo(r.at))}</span></div><p>${esc(r.text)}</p><div class="row"><button type="button" data-a="play" data-i="${i}" aria-pressed="false">▶ Play</button><button type="button" data-a="copy" data-i="${i}">Copy</button></div></article>`).join(''):'<p class="empty">No rants from the people yet. Be the first. Scroll down and add yours!</p>';
   $('c-more').hidden=community.length<=shown;
 }
 $('clist').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const r=community[+b.dataset.i];if(!r)return;
-  if(b.dataset.a==='copy')return copy(`"${r.text}" (${r.name||'Anonymous'}) #TheRantKey ${SITE}`,'Rant copied');
+  if(b.dataset.a==='copy')return copy(`"${r.text}" (${r.name||'Anonymous'}) #TheRantKey #Rantastic ${SITE}`,'Rant copied');
   if(b.getAttribute('aria-pressed')==='true'){stopVoice();return}
   playRant(r,on=>{b.setAttribute('aria-pressed',on);b.textContent=on?'■ Stop':'▶ Play'});
 };
@@ -412,7 +414,7 @@ $('yform').addEventListener('submit',async e=>{
     const res=await fetch('/api/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text,name:$('y-name').value.trim(),cat:$('y-cat').value,website:$('y-site').value})});
     const data=await res.json().catch(()=>({}));
     if(!res.ok)throw new Error(data.error||'Something went wrong. Please try again.');
-    ta.value='';$('y-count').textContent='0 / 500';msg("Got it! Your rant is in the queue. Once it's approved it'll show up in Rants from the people, with an AI voice.",'ok');
+    ta.value='';$('y-count').textContent='0 / 500';msg("Rantastic! Your rant is in the queue. Once it's approved it'll show up in Rantastic rants from the people, with an AI voice.",'ok');
   }catch(err){msg(err.message==='Failed to fetch'?"Couldn't reach the server. Check your connection and try again.":err.message,'err')}
   finally{btn.disabled=false;btn.textContent='Send my rant'}
 });
@@ -422,7 +424,7 @@ $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.data
 $('rant-key').addEventListener('click',press);
 $('b-another').addEventListener('click',()=>{idx++;pressed=true;const r=showCurrent();if(r&&soundOn)playRant(r,listenState)});
 $('b-listen').addEventListener('click',()=>{if($('b-listen').getAttribute('aria-pressed')==='true'){stopVoice();return}const r=cur||current();if(!r)return;if(!cur)show(r,labelFor(r));playRant(r,listenState)});
-$('b-copy').addEventListener('click',()=>{const r=cur||current();if(r)copy(`${r.title}: ${r.text} #TheRantKey ${SITE}`,'Rant copied')});
+$('b-copy').addEventListener('click',()=>{const r=cur||current();if(r)copy(`${r.title}: ${r.text} #TheRantKey #Rantastic ${SITE}`,'Rant copied')});
 $('b-sound').addEventListener('click',()=>setSound(!soundOn));
 $('fab').addEventListener('click',()=>press());
 // Floating RANT button: shows once the big key has scrolled up out of sight.

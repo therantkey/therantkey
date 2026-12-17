@@ -37,7 +37,7 @@ section h2{font-size:34px;margin-bottom:6px}
 .item .meta b{color:var(--ink)}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .tag{font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px;background:#2B2C33}
-.tag.ready{background:#123a24;color:var(--ok)}.tag.working{background:#3a3212;color:var(--yel)}.tag.error{background:#3a1515;color:#FF8A80}.tag.future{background:#152a3a;color:#8AC8FF}
+.tag.ready{background:#123a24;color:var(--ok)}.tag.working{background:#3a3212;color:var(--yel)}.tag.error{background:#3a1515;color:#FF8A80}.tag.star{background:var(--yel);color:#16161A}.tag.future{background:#152a3a;color:#8AC8FF}
 .err{color:#FF8A80;font-size:13px}
 #login{max-width:420px;margin:60px auto;padding:0 18px}
 #login form{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:24px;display:grid;gap:12px}
@@ -97,6 +97,7 @@ section h2{font-size:34px;margin-bottom:6px}
 
     <section aria-labelledby="c-h" style="border:0">
       <h2 id="c-h">Published visitor rants <span id="c-count" style="color:var(--mute)"></span></h2>
+      <p class="sub">Give your favorites a Rantastic! badge. Badged rants show first on the site.</p>
       <div id="community"></div>
     </section>
   </div>
@@ -141,7 +142,7 @@ function render(){
   const o=data.official;$('o-count').textContent=`(${o.length})`;$('b-samples').hidden=o.length>=14&&o.filter(r=>SAMPLE_TITLES.includes(r.title)).length>=14;
   $('official').innerHTML=o.length?o.map(r=>`<div class="item"><div class="meta"><b>${esc(fmtD(r.date))}</b>${r.date>today?'<span class="tag future">Scheduled</span>':''}<span>${esc(r.cat)}</span>${voiceTag(r)}</div><p style="font-weight:800">${esc(r.title)}</p><p>${esc(r.text)}</p>${r.voiceError?`<p class="err">${esc(r.voiceError)}</p>`:''}<div class="row">${audioBtn(r)}<button type="button" data-a="voice" data-kind="official" data-id="${esc(r.id)}">${r.audio?'Remake voice':'Make voice'}</button><button type="button" data-a="edit" data-id="${esc(r.id)}">Edit</button><button class="danger" type="button" data-a="delOfficial" data-id="${esc(r.id)}">Delete</button></div></div>`).join(''):'<p class="sub">No rants yet. Add one above, or add the 14 sample rants with the button above.</p>';
   const c=data.community;$('c-count').textContent=`(${c.length})`;
-  $('community').innerHTML=c.length?c.map(r=>`<div class="item"><div class="meta"><b>${esc(r.name||'Anonymous')}</b><span>${esc(r.cat)}</span><span>Approved ${esc(when(r.approvedAt))}</span>${voiceTag(r)}</div><p>${esc(r.text)}</p>${r.voiceError?`<p class="err">${esc(r.voiceError)}</p>`:''}<div class="row">${audioBtn(r)}<button type="button" data-a="voice" data-kind="community" data-id="${esc(r.id)}">${r.audio?'Remake voice':'Make voice'}</button><button class="danger" type="button" data-a="delCommunity" data-id="${esc(r.id)}">Delete</button></div></div>`).join(''):'<p class="sub">None yet.</p>';
+  $('community').innerHTML=c.length?c.map(r=>`<div class="item"><div class="meta"><b>${esc(r.name||'Anonymous')}</b><span>${esc(r.cat)}</span><span>Approved ${esc(when(r.approvedAt))}</span>${voiceTag(r)}${r.star?'<span class="tag star">Rantastic!</span>':''}</div><p>${esc(r.text)}</p>${r.voiceError?`<p class="err">${esc(r.voiceError)}</p>`:''}<div class="row">${audioBtn(r)}<button type="button" data-a="star" data-id="${esc(r.id)}">${r.star?'Remove Rantastic! badge':'★ Give Rantastic! badge'}</button><button type="button" data-a="voice" data-kind="community" data-id="${esc(r.id)}">${r.audio?'Remake voice':'Make voice'}</button><button class="danger" type="button" data-a="delCommunity" data-id="${esc(r.id)}">Delete</button></div></div>`).join(''):'<p class="sub">None yet.</p>';
   // keep checking while any voice is being made
   clearTimeout(poll);if([...o,...c].some(r=>r.voice==='working'))poll=setTimeout(refresh,6000);
 }
@@ -159,6 +160,7 @@ document.addEventListener('click',async e=>{
     else if(a==='reject'){await api({action:'reject',id});toast('Rejected.')}
     else if(a==='voice'){await api({action:'voice',kind:b.dataset.kind,id});toast('Making the voice. It takes about a minute.')}
     else if(a==='delOfficial'){await api({action:'deleteOfficial',id});toast('Deleted.')}
+    else if(a==='star'){const r=await api({action:'star',id});toast(r.star?'Rantastic! badge given. It now shows at the top of the visitor rants.':'Badge removed.')}
     else if(a==='delCommunity'){await api({action:'deleteCommunity',id});toast('Deleted.')}
     else if(a==='samples'){const r=await api({action:'importSamples',voice:true,today});toast(`${r.added} sample rants added. Their voices are being made, one about every minute.`)}
     else if(a==='voiceMissing'){const r=await api({action:'voiceAll'});toast(r.queued?`Making ${r.queued} voice${r.queued>1?'s':''}. About a minute each.`:'Every rant already has a voice.')}
