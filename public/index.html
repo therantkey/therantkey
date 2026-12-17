@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16161A">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Rant Key">
 <title>The Rant Key</title>
 <link rel="canonical" href="https://therantkey.com/">
 <meta name="description" content="Press the big red Rant Key for your daily dose of what's wrong with the world: society, politics, current events, corporate greed, tech and everyday absurdities.">
@@ -24,6 +28,11 @@ h1,h2,h3{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:.0
 button,a.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--line);background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
 button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.touch-hint{display:none}
+@media (hover:none) and (pointer:coarse){.kbd-hint{display:none}.touch-hint{display:block}}
+#fab{position:fixed;right:16px;bottom:16px;z-index:15;display:none;border:0;border-radius:16px;min-height:56px;padding:0 20px;background:linear-gradient(180deg,#F0473A,var(--red));color:#fff;font:400 24px/1 Bangers,Impact,sans-serif;letter-spacing:.06em;box-shadow:0 5px 0 #7A120C,0 10px 24px rgba(0,0,0,.45);transform:rotate(-3deg);gap:8px}
+#fab.on{display:inline-flex}
+#fab:active{transform:rotate(-3deg) translateY(3px);box-shadow:0 2px 0 #7A120C,0 6px 16px rgba(0,0,0,.4)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -101,7 +110,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid va
       <div class="row" aria-hidden="true"><div class="k"><span>fn</span></div><div class="k"><span>ctrl</span></div><div class="k"><span>opt</span></div><div class="k" style="width:8em"><span>cmd</span></div><div class="k w"></div><div class="k" style="width:8em"><span>cmd</span></div><div class="k"><span>opt</span></div><div class="k" style="width:15em"><span>◀ ▲▼ ▶</span></div></div>
     </div>
   </div>
-  <div class="hint wrap"><p>Press the red key, or hit <b>Shift</b> on your own keyboard.</p><button id="b-sound" type="button" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h4l6 5V5L7 10H3z" fill="currentColor"/><path id="snd-wave" d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13"/><path id="snd-x" d="M16 9l6 6M22 9l-6 6" style="display:none"/></svg><span id="snd-label">Sound on</span></button></div>
+  <div class="hint wrap"><p class="kbd-hint">Press the red key, or hit <b>Shift</b> on your own keyboard.</p><p class="touch-hint">Tap the red key to rant.</p><button id="b-sound" type="button" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h4l6 5V5L7 10H3z" fill="currentColor"/><path id="snd-wave" d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13"/><path id="snd-x" d="M16 9l6 6M22 9l-6 6" style="display:none"/></svg><span id="snd-label">Sound on</span></button></div>
 </section>
 
 <style>
@@ -244,6 +253,30 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 footer b{color:#fff;font:400 20px Bangers,Impact,sans-serif;letter-spacing:.05em}
 </style>
 <footer><div class="wrap"><b>The Rant Key</b><span>Your daily dose of what's wrong with the world.</span><a href="https://therantkey.com" style="color:#FFD23F;font-weight:700">TheRantKey.com</a></div></footer>
+<style>
+/* Phone layout: kept last so it wins over the section styles above */
+@media (max-width:640px){
+.top .wrap{min-height:56px;gap:6px 12px;padding-block:8px}
+.logo{font-size:22px}
+.top nav{flex-wrap:nowrap;overflow-x:auto;width:100%;margin-inline:-20px;padding-inline:14px;scrollbar-width:none}
+.top nav::-webkit-scrollbar{display:none}
+.top nav a{flex:none;white-space:nowrap;font-size:14px;padding:12px 10px}
+.filters{flex-wrap:nowrap;overflow-x:auto;margin-inline:-20px;padding-inline:20px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filters p{flex:none;white-space:nowrap}
+#chips{display:flex;gap:8px;flex:none}
+.chip{flex:none;white-space:nowrap}
+.acts{display:grid;grid-template-columns:1fr 1fr}
+.acts>*{justify-content:center;white-space:nowrap;font-size:14px;padding:0 10px}
+.acts .primary{grid-column:1/-1}
+.plist{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding:0 20px 8px;scroll-padding-inline:20px;scrollbar-width:none}
+.plist::-webkit-scrollbar{display:none}
+.pitem{flex:0 0 80%;scroll-snap-align:start}
+.pitem b{font-size:23px}
+#toast{bottom:88px}
+}
+</style>
+<button id="fab" type="button" aria-label="Press the Rant Key again"><svg width="22" height="22" viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13v6h5l12 7V6L9 13H4z" fill="#fff"/><path d="M25 11c1.5 1.4 1.5 8.6 0 10"/></svg>RANT</button>
 <div id="toast" role="status"></div>
 
 <script>
@@ -287,11 +320,22 @@ function speakText(text,onState){
   stopVoice();
   try{const u=new SpeechSynthesisUtterance(text);u.rate=Math.min(2,1.05*speed);u.pitch=0.9;u.onend=u.onerror=()=>{if(speaking===onState){onState(false);speaking=null}};speaking=onState;onState(true);speechSynthesis.speak(u)}catch(e){onState(false);toast("Your browser can't read this aloud.")}
 }
+// One reusable audio element. Phones (iPhones especially) only let a page play sound
+// that starts from a tap, so prime() is called during the tap and the voice can start a moment later.
+const voiceEl=new Audio();voiceEl.preload='auto';
+const audioUrl=r=>`/api/audio?id=${encodeURIComponent(r.id)}&v=${encodeURIComponent(r.audio)}`;
+function loadVoice(r){const u=audioUrl(r);if(voiceEl.dataset.u!==u){voiceEl.dataset.u=u;voiceEl.src=u}voiceEl.preservesPitch=true;voiceEl.defaultPlaybackRate=voiceEl.playbackRate=speed}
+let speechPrimed=false;
+function prime(r){
+  try{if(r&&r.audio&&r.id){loadVoice(r);voiceEl.muted=true;const pr=voiceEl.play();if(pr)pr.then(()=>{if(player!==voiceEl){voiceEl.pause();voiceEl.currentTime=0}voiceEl.muted=false}).catch(()=>{voiceEl.muted=false})}}catch(e){voiceEl.muted=false}
+  try{if(!speechPrimed&&window.speechSynthesis){speechSynthesis.speak(new SpeechSynthesisUtterance(' '));speechPrimed=true}}catch(e){}
+}
 function playRant(r,onState){
   stopVoice();
   const text=r.title?`${r.title}. ${r.text}`:r.text;
   if(r.audio&&r.id){
-    const p=new Audio(`/api/audio?id=${encodeURIComponent(r.id)}&v=${encodeURIComponent(r.audio)}`);p.preservesPitch=true;p.defaultPlaybackRate=p.playbackRate=speed;player=p;speaking=onState;onState(true);
+    const p=voiceEl;loadVoice(r);p.muted=false;try{p.currentTime=0}catch(e){}
+    player=p;speaking=onState;onState(true);
     p.onended=()=>{if(player===p){player=null;speaking=null;onState(false)}};
     p.onerror=()=>{if(player===p){player=null;speakText(text,onState)}};
     p.play().catch(()=>{if(player===p){player=null;speakText(text,onState)}});
@@ -328,7 +372,7 @@ function press(){
   if(pressed)idx++;pressed=true;
   const r=showCurrent();
   setTimeout(()=>$('card').scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'center'}),reduce.matches?0:450);
-  if(r&&soundOn)setTimeout(()=>playRant(r,listenState),650);
+  if(r&&soundOn){prime(r);setTimeout(()=>playRant(r,listenState),650)}
 }
 
 /* ---------- past and community ---------- */
@@ -378,6 +422,12 @@ $('b-another').addEventListener('click',()=>{idx++;pressed=true;const r=showCurr
 $('b-listen').addEventListener('click',()=>{if($('b-listen').getAttribute('aria-pressed')==='true'){stopVoice();return}const r=cur||current();if(!r)return;if(!cur)show(r,labelFor(r));playRant(r,listenState)});
 $('b-copy').addEventListener('click',()=>{const r=cur||current();if(r)copy(`${r.title}: ${r.text} #TheRantKey ${SITE}`,'Rant copied')});
 $('b-sound').addEventListener('click',()=>setSound(!soundOn));
+$('fab').addEventListener('click',()=>press());
+// Floating RANT button: shows once the big key has scrolled up out of sight.
+let fabTick=false;
+function fabCheck(){fabTick=false;const k=$('rant-key').getBoundingClientRect();$('fab').classList.toggle('on',k.bottom<0)}
+addEventListener('scroll',()=>{if(!fabTick){fabTick=true;requestAnimationFrame(fabCheck)}},{passive:true});
+addEventListener('resize',fabCheck);fabCheck();
 addEventListener('keydown',e=>{if(e.key==='Shift'&&!e.repeat&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))press()});
 setSound(soundOn);chips();
 
