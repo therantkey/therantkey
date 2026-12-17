@@ -1,6 +1,6 @@
 // POST /api/admin — everything the private admin page does. Needs the admin password.
 import {
-  json, clean, pickCat, newId, validId, validDate, listAll, isAdmin, sleep, voiceSpeed, SFX_ID, SFX_KEY, sfxText,
+  json, clean, pickCat, newId, validId, validDate, listAll, isAdmin, sleep, voiceSpeed, SPEED_KEY, clampSpeed, SFX_ID, SFX_KEY, sfxText,
   rantsStore, audioStore, LIMITS,
 } from "../../lib/shared.mjs";
 import { SAMPLES } from "../../lib/samples.mjs";
@@ -66,7 +66,7 @@ export default async (req) => {
         pending, community, official,
         voiceReady: Boolean(process.env.ELEVENLABS_API_KEY),
         filterOn: Boolean(process.env.OPENAI_API_KEY),
-        speed: voiceSpeed(),
+        speed: await voiceSpeed(),
         sfx: { id: SFX_ID, text: sfxText(), ...((await store.get(SFX_KEY, { type: "json" })) || {}) },
       });
     }
@@ -187,6 +187,14 @@ export default async (req) => {
       if (sfx.voice !== "working" && (b.redo || !sfx.audio)) list.push({ kind: "sfx", id: SFX_ID });
       const n = await queueVoices(req, list);
       return json({ ok: true, queued: n });
+    }
+
+    case "speed": {
+      const n = Number(b.speed);
+      if (!Number.isFinite(n)) return json({ error: "Pick a speed between 0.5 and 2" }, 400);
+      const speed = clampSpeed(n);
+      await store.setJSON(SPEED_KEY, { speed, at: Date.now() });
+      return json({ ok: true, speed });
     }
 
     case "sfx": {

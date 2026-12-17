@@ -76,6 +76,10 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid va
 .burst{position:absolute;left:-9em;top:-11em;width:34em;height:28em;z-index:0;animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.07) rotate(4deg)}}
 .deco{position:absolute;z-index:1;pointer-events:none}
+.rsticker{position:absolute;left:3.3em;top:2.05em;z-index:4;pointer-events:none;background:var(--yel);color:#16161A;font:400 3.2em/1 Bangers,Impact,sans-serif;letter-spacing:.05em;padding:.3em .55em .2em;border-radius:999px;transform:rotate(-6deg);box-shadow:0 .14em 0 #a8861a,0 0 0 .1em #16161A;white-space:nowrap}
+.boom .rsticker{animation:stick .6s ease-out}
+@keyframes stick{0%{transform:rotate(-6deg) scale(1)}35%{transform:rotate(-10deg) scale(1.25)}100%{transform:rotate(-6deg) scale(1)}}
+@media (prefers-reduced-motion:reduce){.boom .rsticker{animation:none}}
 .bang{font:400 5.2em Bangers,Impact,sans-serif;text-shadow:.06em .06em 0 var(--night)}
 #rant-key{position:absolute;inset:0;z-index:2;border:0;border-radius:1.2em;padding:0 1em;min-height:0;background:linear-gradient(180deg,#F0473A,var(--red));box-shadow:0 .6em 0 #7A120C,0 0 0 .4em var(--night),0 1.2em 3em rgba(0,0,0,.55);transform:scale(1.4) rotate(-4deg);justify-content:center;gap:.8em;color:#fff;font:400 2.5em/1 Bangers,Impact,sans-serif;letter-spacing:.06em;transition:transform .09s ease,box-shadow .09s ease}
 #rant-key svg{width:1.2em;height:1.2em}
@@ -113,6 +117,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid va
           <div class="deco bang" aria-hidden="true" style="left:24.4em;top:-5.8em;color:#fff;transform:rotate(14deg)">!!</div>
           <div class="deco bang" aria-hidden="true" style="left:-9.8em;top:3em;color:var(--red);transform:rotate(-16deg)">!</div>
           <button id="rant-key" type="button" aria-label="Press the Rant Key for today's rant"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13v6h5l12 7V6L9 13H4z" fill="#fff"/><path d="M9 19l2 7h3l-1.5-6"/><path d="M25 11c1.5 1.4 1.5 8.6 0 10"/><path d="M28 8c3 3 3 13 0 16"/></svg>RANT</button>
+          <div class="rsticker" aria-hidden="true">Rantastic!</div>
         </div>
         <div class="k" aria-hidden="true"><span>Z</span></div><div class="k" aria-hidden="true"><span>X</span></div><div class="k" aria-hidden="true"><span>C</span></div><div class="k" aria-hidden="true"><span>V</span></div><div class="k" aria-hidden="true"><span>B</span></div><div class="k" aria-hidden="true"><span>N</span></div><div class="k" aria-hidden="true"><span>M</span></div><div class="k" aria-hidden="true"><span>,</span></div><div class="k" aria-hidden="true"><span>.</span></div><div class="k" aria-hidden="true"><span>/</span></div><div class="k w" aria-hidden="true"><span>shift</span></div>
       </div>
@@ -328,7 +333,7 @@ const fmtDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d
 const fmtAgo=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 
-let official=[],community=[],usingSamples=false,speed=1.2;
+let official=[],community=[],usingSamples=false,speed=1.4;
 let cat=store.get('rk-cat','All topics');if(!CATS.includes(cat))cat='All topics';
 let cur=null,idx=0,pressed=false,soundOn=store.get('rk-sound',true)!==false;
 

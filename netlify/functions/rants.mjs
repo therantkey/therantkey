@@ -16,7 +16,7 @@ export default async (req) => {
     const pub = (r) => ({ id: r.id, date: r.date, cat: r.cat, title: r.title, text: r.text, audio: r.audio ? r.voiceAt || 1 : 0 });
     const pubC = (r) => ({ id: r.id, name: r.name, cat: r.cat, text: r.text, at: r.approvedAt, star: !!r.star, audio: r.audio ? r.voiceAt || 1 : 0 });
     return json(
-      { official: official.map(pub), community: community.slice(0, 200).map(pubC), speed: voiceSpeed(), sfx: sfxV ? { id: SFX_ID, v: sfxV } : null },
+      { official: official.map(pub), community: community.slice(0, 200).map(pubC), speed: await voiceSpeed(), sfx: sfxV ? { id: SFX_ID, v: sfxV } : null },
       200,
       { "cache-control": "public, max-age=20" }
     );

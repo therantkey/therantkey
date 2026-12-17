@@ -63,6 +63,12 @@ section h2{font-size:34px;margin-bottom:6px}
   <div class="wrap">
     <div id="warns"></div>
 
+    <section aria-labelledby="sp-h">
+      <h2 id="sp-h">Voice speed</h2>
+      <p class="sub">How fast every voice plays on the site. 1 is normal. Changes take effect right away for new visitors, with no upload or deploy.</p>
+      <div class="item"><div class="row" style="align-items:center"><label for="sp" style="margin:0">Speed</label><select id="sp" style="width:auto"></select><button type="button" class="primary" data-a="saveSpeed">Save speed</button><span class="sub" id="sp-now" style="margin:0"></span></div></div>
+    </section>
+
     <section aria-labelledby="s-h">
       <h2 id="s-h">The Rantastic! shout</h2>
       <p class="sub">Plays in your chosen voice the moment someone hits the Rant Key, right before the rant. Make it once; remake it if you change voices.</p>
@@ -147,6 +153,9 @@ function render(){
   $('warns').innerHTML=w.map(t=>`<p class="warn">${esc(t)}</p>`).join('');
   const q=data.pending;$('q-count').textContent=q.length?`(${q.length})`:'';
   $('queue').innerHTML=q.length?q.map(r=>`<div class="item"><div class="meta"><b>${esc(r.name||'Anonymous')}</b>${catPick('pending',r)}<span>${esc(when(r.createdAt))}</span></div><p>${esc(r.text)}</p><div class="row"><button class="good" type="button" data-a="approve" data-voice="1" data-id="${esc(r.id)}">Approve + voice</button><button type="button" data-a="approve" data-voice="" data-id="${esc(r.id)}">Approve, no voice</button><button class="danger" type="button" data-a="reject" data-id="${esc(r.id)}">Reject</button></div></div>`).join(''):'<p class="sub">Nothing waiting right now.</p>';
+  const sp=$('sp');if(!sp.options.length)sp.innerHTML=[1,1.1,1.2,1.3,1.4,1.5,1.6,1.7,1.8].map(v=>`<option value="${v}">${v}×${v===1?' (normal)':''}</option>`).join('');
+  if(document.activeElement!==sp){const cur=Number(data.speed)||1;if(![...sp.options].some(o=>Number(o.value)===cur))sp.insertAdjacentHTML('beforeend',`<option value="${cur}">${cur}×</option>`);sp.value=String(cur)}
+  $('sp-now').textContent=`Now playing at ${data.speed}×`;
   const s=data.sfx||{};
   $('sfx').innerHTML=`<div class="meta"><b>&ldquo;${esc(s.text||'Rantastic!')}&rdquo;</b>${s.voice==='working'?'<span class="tag working">Making it…</span>':s.voice==='error'?'<span class="tag error">Failed</span>':s.audio?'<span class="tag ready">Ready, playing on the site</span>':'<span class="tag">Not made yet</span>'}</div>${s.voiceError&&s.voice==='error'?`<p class="err">${esc(s.voiceError)}</p>`:''}<div class="row">${s.audio?`<button type="button" data-a="listen" data-id="${esc(s.id)}" data-v="${esc(s.voiceAt||1)}">▶ Listen</button>`:''}<button type="button" class="${s.audio?'':'primary'}" data-a="makeSfx">${s.audio?'Remake the shout':'Make the Rantastic! shout'}</button></div>`;
   const o=data.official;$('o-count').textContent=`(${o.length})`;$('b-samples').hidden=o.length>=14&&o.filter(r=>SAMPLE_TITLES.includes(r.title)).length>=14;
@@ -170,6 +179,7 @@ document.addEventListener('click',async e=>{
     else if(a==='reject'){await api({action:'reject',id});toast('Rejected.')}
     else if(a==='voice'){await api({action:'voice',kind:b.dataset.kind,id});toast('Making the voice. It takes about a minute.')}
     else if(a==='delOfficial'){await api({action:'deleteOfficial',id});toast('Deleted.')}
+    else if(a==='saveSpeed'){const r=await api({action:'speed',speed:Number($('sp').value)});toast(`Speed saved: ${r.speed}×. Visitors hear it within a minute.`)}
     else if(a==='makeSfx'){await api({action:'sfx'});toast('Making the Rantastic! shout. It takes about a minute.')}
     else if(a==='star'){const r=await api({action:'star',id});toast(r.star?'Rantastic! badge given. It now shows at the top of the visitor rants.':'Badge removed.')}
     else if(a==='delCommunity'){await api({action:'deleteCommunity',id});toast('Deleted.')}
