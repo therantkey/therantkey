@@ -333,7 +333,7 @@ const fmtDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d
 const fmtAgo=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 
-let official=[],community=[],usingSamples=false,speed=1.4;
+let official=[],community=[],usingSamples=false,speed=1.5;
 let cat=store.get('rk-cat','All topics');if(!CATS.includes(cat))cat='All topics';
 let cur=null,idx=0,pressed=false,soundOn=store.get('rk-sound',true)!==false;
 

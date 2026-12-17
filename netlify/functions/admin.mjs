@@ -97,6 +97,28 @@ export default async (req) => {
       return json({ ok: true });
     }
 
+    case "editVisitor": {
+      // Fix the words or name of a visitor rant, waiting or published.
+      if (!validId(id)) return json({ error: "Bad id" }, 400);
+      const kind = b.kind === "pending" ? "pending" : "community";
+      const old = await store.get(`${kind}/${id}`, { type: "json" });
+      if (!old) return json({ error: "That rant no longer exists." }, 404);
+      const text = clean(b.text, LIMITS.community);
+      if (text.length < 10) return json({ error: "Keep at least a sentence of rant." }, 400);
+      const name = clean(b.name, LIMITS.name);
+      let item = { ...old, text, name, editedAt: Date.now() };
+      let voiceCleared = false;
+      if (kind === "community" && old.text !== text && old.audio) {
+        // The old recording no longer matches the words.
+        item = { ...item, audio: false, voice: "none" };
+        await audioStore().delete(id);
+        voiceCleared = true;
+      }
+      await store.setJSON(`${kind}/${id}`, item);
+      if (kind === "community" && b.voice && old.text !== text) await queueVoice(req, "community", id);
+      return json({ ok: true, voiceCleared, voiceQueued: Boolean(kind === "community" && b.voice && old.text !== text) });
+    }
+
     case "star": {
       // Toggle the Rantastic! badge on a published visitor rant.
       if (!validId(id)) return json({ error: "Bad id" }, 400);
