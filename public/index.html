@@ -264,8 +264,9 @@ textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px soli
           <input type="text" id="y-name" maxlength="30" placeholder="Anonymous" autocomplete="nickname">
         </div>
         <div class="hp" aria-hidden="true"><label for="y-site">Leave this empty</label><input type="text" id="y-site" tabindex="-1" autocomplete="off"></div>
+        <p id="y-edit" style="margin:0 0 12px;font-size:14px;color:var(--mute)"><b style="color:var(--ink)">Heads up:</b> rants are reviewed before they're posted and may be edited for content.</p>
         <div class="fbtns">
-          <button class="primary" type="submit" id="y-send">Send my rant</button>
+          <button class="primary" type="submit" id="y-send" aria-describedby="y-edit">Send my rant</button>
           <button type="button" id="y-preview" aria-describedby="y-robot">▶ Robot preview</button>
         </div>
         <p id="y-robot" style="margin:8px 0 0;font-size:13px;color:var(--mute)">The preview uses a robot voice. Approved rants get the real Rant Key voice.</p>
