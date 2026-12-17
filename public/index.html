@@ -145,6 +145,11 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid va
 </style>
 <section class="today" aria-labelledby="t-h">
   <div class="wrap">
+    <div id="shared" hidden>
+      <p class="shared-h">Someone shared this rant with you</p>
+      <div id="shared-item"></div>
+      <p class="shared-h" style="margin-top:28px">Today's rant</p>
+    </div>
     <article class="card" id="card" aria-live="polite" aria-labelledby="t-h">
       <div class="meta"><span class="cat" id="t-h">Today's rant</span><span id="r-cat"></span><span id="r-date"></span></div>
       <h2 id="r-title">Press the Rant Key.</h2>
@@ -154,6 +159,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid va
         <button id="b-copy" type="button">Copy rant</button>
         <a class="btn" id="b-x" href="https://x.com/intent/tweet" target="_blank" rel="noopener">Post on X</a>
         <a class="btn" id="b-threads" href="https://www.threads.net/intent/post" target="_blank" rel="noopener">Post on Threads</a>
+        <a class="btn" id="b-fb" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Ftherantkey.com" target="_blank" rel="noopener">Post on Facebook</a>
       </div>
     </article>
     <p class="note" id="sample-note" hidden>Sample rants for now. Fresh ones are on the way.</p>
@@ -168,7 +174,10 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid va
 .pitem small{color:#A3A4AF;font-size:13px}
 .pitem p{margin:0;color:#D6D6DD;font-size:16px;white-space:pre-line;overflow-wrap:anywhere}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
-.row button{min-height:44px;font-size:14px;padding:0 16px}
+.row button,.row a.btn{min-height:44px;font-size:14px;padding:0 16px}
+.past .row a.btn{border-color:#3A3B45;color:#EDEDF2}
+.shared-h{margin:0 0 12px;font-weight:800;color:var(--mute)}
+#shared .citem{border-color:var(--yel);border-width:3px}
 .past .row button{border-color:#3A3B45;color:#EDEDF2}
 .row .rbtn,.past .row .rbtn{background:var(--red);border-color:var(--red);color:#fff;font-weight:800}
 .rbtn[aria-pressed=true],.past .row .rbtn[aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:#16161A}
@@ -293,7 +302,6 @@ footer b{color:#fff;font:400 20px Bangers,Impact,sans-serif;letter-spacing:.05em
 .acts{display:grid;grid-template-columns:1fr 1fr}
 .acts>*{justify-content:center;white-space:nowrap;font-size:14px;padding:0 10px}
 .acts .primary{grid-column:1/-1}
-.acts>:last-child{grid-column:1/-1}
 .plist{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding:0 20px 8px;scroll-padding-inline:20px;scrollbar-width:none}
 .plist::-webkit-scrollbar{display:none}
 .pitem{flex:0 0 80%;scroll-snap-align:start}
@@ -374,10 +382,15 @@ const btnState=b=>on=>{b.setAttribute('aria-pressed',on);b.textContent=on?'■ S
 const published=()=>official.filter(r=>r.date<=todayStr);
 const todayRant=()=>published()[0]||null;
 const localDay=t=>{const d=new Date(t||Date.now());return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+// Each rant has its own share link, so posts show that rant's title and words.
+const linkFor=r=>r&&r.id?`${SITE}/r/${encodeURIComponent(r.id)}`:SITE;
+const fbHref=r=>'https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(linkFor(r));
+const fbLink=r=>`<a class="btn" href="${esc(fbHref(r))}" target="_blank" rel="noopener">Facebook</a>`;
 function show(r){
   cur=r;$('r-cat').textContent=r.cat;$('r-date').textContent=r.date===todayStr?fmtDate(r.date):'Latest rant · '+fmtDate(r.date);$('r-title').textContent=r.title;$('r-body').textContent=r.text;
-  $('b-x').href='https://x.com/intent/tweet?text='+encodeURIComponent(`${r.title}: ${r.text}`.slice(0,200))+'&hashtags=TheRantKey,Rantastic&url='+encodeURIComponent(SITE);
-  $('b-threads').href='https://www.threads.net/intent/post?text='+encodeURIComponent(`${r.title}: ${r.text} #TheRantKey #Rantastic ${SITE}`);
+  $('b-x').href='https://x.com/intent/tweet?text='+encodeURIComponent(`${r.title}: ${r.text}`.slice(0,200))+'&hashtags=TheRantKey,Rantastic&url='+encodeURIComponent(linkFor(r));
+  $('b-threads').href='https://www.threads.net/intent/post?text='+encodeURIComponent(`${r.title}: ${r.text} #TheRantKey #Rantastic ${linkFor(r)}`);
+  $('b-fb').href=fbHref(r);
   const c=$('card');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');listenState(false);
 }
 function showToday(){const r=todayRant();if(r)show(r);return r}
@@ -421,12 +434,12 @@ let pastShown=12,pastItems=[];
 function past(){
   const t=todayRant(),all=published().filter(r=>r!==t&&inCat(r));
   pastItems=all.slice(0,pastShown);
-  $('plist').innerHTML=pastItems.length?pastItems.map((r,i)=>`<article class="pitem"><small>${esc(fmtDate(r.date))} · <em>${esc(r.cat)}</em></small><b>${esc(r.title)}</b><p>${esc(r.text)}</p><div class="row"><button type="button" class="rbtn" data-a="play" data-i="${i}" aria-pressed="false">▶ Rant!</button><button type="button" data-a="copy" data-i="${i}">Copy</button></div></article>`).join(''):`<p class="empty" style="color:#A3A4AF">${cat==='All topics'?'More rants will show up here.':'No more '+esc(cat)+' rants yet.'}</p>`;
+  $('plist').innerHTML=pastItems.length?pastItems.map((r,i)=>`<article class="pitem"><small>${esc(fmtDate(r.date))} · <em>${esc(r.cat)}</em></small><b>${esc(r.title)}</b><p>${esc(r.text)}</p><div class="row"><button type="button" class="rbtn" data-a="play" data-i="${i}" aria-pressed="false">▶ Rant!</button><button type="button" data-a="copy" data-i="${i}">Copy</button>${fbLink(r)}</div></article>`).join(''):`<p class="empty" style="color:#A3A4AF">${cat==='All topics'?'More rants will show up here.':'No more '+esc(cat)+' rants yet.'}</p>`;
   $('p-more').hidden=all.length<=pastShown;
 }
 $('plist').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const r=pastItems[+b.dataset.i];if(!r)return;
-  if(b.dataset.a==='copy')return copy(`${r.title}: ${r.text} #TheRantKey #Rantastic ${SITE}`,'Rant copied');
+  if(b.dataset.a==='copy')return copy(`${r.title}: ${r.text} #TheRantKey #Rantastic ${linkFor(r)}`,'Rant copied');
   if(b.getAttribute('aria-pressed')==='true'){stopVoice();return}
   playRant(r,btnState(b));
 };
@@ -435,12 +448,12 @@ let shown=12,peopleItems=[];
 function renderCommunity(){
   const all=community.filter(inCat);peopleItems=all.slice(0,shown);
   $('c-lede').textContent=cat==='All topics'?'Rants sent in by visitors, read aloud in all their glory. Every one is checked before it goes up.':`Showing visitor rants about ${cat}. Pick "All topics" above to see them all.`;
-  $('clist').innerHTML=peopleItems.length?peopleItems.map((r,i)=>`<article class="citem${r.star?' star':''}">${r.star?'<span class="badge">Rantastic!</span>':''}<div class="who"><b>${esc(r.name||'Anonymous')}</b><span>· ${esc(r.cat)}</span><span>· ${esc(fmtAgo(r.at))}</span></div><p>${esc(r.text)}</p><div class="row"><button type="button" class="rbtn" data-a="play" data-i="${i}" aria-pressed="false">▶ Rant!</button><button type="button" data-a="copy" data-i="${i}">Copy</button></div></article>`).join(''):`<p class="empty">${cat==='All topics'?'No rants from the people yet. Be the first. Scroll down and add yours!':'No visitor rants about '+esc(cat)+' yet.'}</p>`;
+  $('clist').innerHTML=peopleItems.length?peopleItems.map((r,i)=>`<article class="citem${r.star?' star':''}">${r.star?'<span class="badge">Rantastic!</span>':''}<div class="who"><b>${esc(r.name||'Anonymous')}</b><span>· ${esc(r.cat)}</span><span>· ${esc(fmtAgo(r.at))}</span></div><p>${esc(r.text)}</p><div class="row"><button type="button" class="rbtn" data-a="play" data-i="${i}" aria-pressed="false">▶ Rant!</button><button type="button" data-a="copy" data-i="${i}">Copy</button>${fbLink(r)}</div></article>`).join(''):`<p class="empty">${cat==='All topics'?'No rants from the people yet. Be the first. Scroll down and add yours!':'No visitor rants about '+esc(cat)+' yet.'}</p>`;
   $('c-more').hidden=all.length<=shown;
 }
 $('clist').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const r=peopleItems[+b.dataset.i];if(!r)return;
-  if(b.dataset.a==='copy')return copy(`"${r.text}" (${r.name||'Anonymous'}) #TheRantKey #Rantastic ${SITE}`,'Rant copied');
+  if(b.dataset.a==='copy')return copy(`"${r.text}" (${r.name||'Anonymous'}) #TheRantKey #Rantastic ${linkFor(r)}`,'Rant copied');
   if(b.getAttribute('aria-pressed')==='true'){stopVoice();return}
   playRant(r,btnState(b));
 };
@@ -470,7 +483,7 @@ $('yform').addEventListener('submit',async e=>{
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;store.set('rk-cat',cat);pastShown=12;shown=12;chips();past();renderCommunity()};
 $('rant-key').addEventListener('click',press);
 $('b-listen').addEventListener('click',()=>{if($('b-listen').getAttribute('aria-pressed')==='true'){stopVoice();return}const r=todayRant();if(!r)return;if(cur!==r)show(r);playRant(r,listenState)});
-$('b-copy').addEventListener('click',()=>{const r=cur||todayRant();if(r)copy(`${r.title}: ${r.text} #TheRantKey #Rantastic ${SITE}`,'Rant copied')});
+$('b-copy').addEventListener('click',()=>{const r=cur||todayRant();if(r)copy(`${r.title}: ${r.text} #TheRantKey #Rantastic ${linkFor(r)}`,'Rant copied')});
 $('b-sound').addEventListener('click',()=>setSound(!soundOn));
 $('fab').addEventListener('click',()=>press());
 // Floating RANT button: shows once the big key has scrolled up out of sight.
@@ -496,8 +509,24 @@ async function load(){
     if(data.sfx&&data.sfx.id&&data.sfx.v)sfx=data.sfx;
     if(!official.length)useSamples();
   }catch(e){useSamples()}
-  past();renderCommunity();
+  past();renderCommunity();showShared();
 }
+let sharedItem=null;
+function showShared(){
+  const id=new URLSearchParams(location.search).get('rant');if(!id)return;
+  const o=official.find(x=>x.id===id&&x.date<=todayStr),c=community.find(x=>x.id===id);
+  if(!o&&!c)return;
+  sharedItem=o||c;const r=sharedItem;
+  const head=o?`<div class="who"><b>${esc(o.title)}</b><span>· ${esc(o.cat)}</span><span>· ${esc(fmtDate(o.date))}</span></div>`:`${c.star?'<span class="badge">Rantastic!</span>':''}<div class="who"><b>${esc(c.name||'Anonymous')}</b><span>· ${esc(c.cat)}</span><span>· From the people</span></div>`;
+  $('shared-item').innerHTML=`<article class="citem">${head}<p>${esc(r.text)}</p><div class="row"><button type="button" class="rbtn" data-a="play" aria-pressed="false">▶ Rant!</button><button type="button" data-a="copy">Copy</button>${fbLink(r)}</div></article>`;
+  $('shared').hidden=false;
+}
+$('shared-item').onclick=e=>{
+  const b=e.target.closest('button');if(!b||!sharedItem)return;const r=sharedItem;
+  if(b.dataset.a==='copy')return copy(r.title?`${r.title}: ${r.text} #TheRantKey #Rantastic ${linkFor(r)}`:`"${r.text}" (${r.name||'Anonymous'}) #TheRantKey #Rantastic ${linkFor(r)}`,'Rant copied');
+  if(b.getAttribute('aria-pressed')==='true'){stopVoice();return}
+  playRant(r,btnState(b));
+};
 load();
 }
 </script>
