@@ -230,8 +230,9 @@ textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px soli
         <div class="hp" aria-hidden="true"><label for="y-site">Leave this empty</label><input type="text" id="y-site" tabindex="-1" autocomplete="off"></div>
         <div class="fbtns">
           <button class="primary" type="submit" id="y-send">Send my rant</button>
-          <button type="button" id="y-preview">▶ Hear it first</button>
+          <button type="button" id="y-preview" aria-describedby="y-robot">▶ Robot preview</button>
         </div>
+        <p id="y-robot" style="margin:8px 0 0;font-size:13px;color:var(--mute)">The preview uses a robot voice. Approved rants get the real Rant Key voice.</p>
         <p id="y-msg" role="status"></p>
       </form>
       <div>
@@ -239,7 +240,8 @@ textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px soli
         <ul class="rules">
           <li>Every rant is read by a human before it goes up. Approved rants appear in "Rants from the people" with an AI voice.</li>
           <li>Rant about things, not private people. No hate, threats, harassment, personal details or links.</li>
-          <li>Keep it under 500 characters. "Hear it first" uses your device's built-in voice; the AI voice is added after approval.</li>
+          <li>Keep it under 500 characters.</li>
+          <li>"Robot preview" reads your rant in your device's built-in robot voice, just so you can hear how it flows. Once approved, your rant gets the real Rant Key voice.</li>
           <li>Up to 5 rants a day per person.</li>
         </ul>
       </div>
@@ -248,7 +250,7 @@ textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px soli
 </section>
 
 <style>
-footer{background:var(--night);color:#A3A4AF;padding:28px 0;font-size:14px}
+footer{background:var(--night);color:#A3A4AF;padding:28px 0 96px;font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 footer b{color:#fff;font:400 20px Bangers,Impact,sans-serif;letter-spacing:.05em}
 </style>
@@ -401,7 +403,7 @@ const ta=$('y-text'),msg=(t,k)=>{$('y-msg').textContent=t;$('y-msg').className=k
 ta.addEventListener('input',()=>{$('y-count').textContent=ta.value.length+' / 500'});
 $('y-preview').onclick=()=>{const t=ta.value.trim();if(!t){msg('Write something first.','err');ta.focus();return}
   const b=$('y-preview');if(b.dataset.on){stopVoice();return}
-  speakText(t,on=>{b.dataset.on=on?'1':'';b.textContent=on?'■ Stop':'▶ Hear it first'})};
+  speakText(t,on=>{b.dataset.on=on?'1':'';b.textContent=on?'■ Stop':'▶ Robot preview'})};
 $('yform').addEventListener('submit',async e=>{
   e.preventDefault();const text=ta.value.trim();
   if(text.length<20){msg('Give us at least 20 characters of outrage.','err');ta.focus();return}
